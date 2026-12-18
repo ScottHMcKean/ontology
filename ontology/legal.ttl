@@ -118,3 +118,175 @@ lo:screens a owl:ObjectProperty ;
   skos:definition "A matter the ethical wall blocks access to." ;
   rdfs:domain lo:EthicalWall ;
   rdfs:range lo:Matter .
+
+
+# Contract review: contracts, clauses and the playbook positions that govern them.
+# Clause subclasses mirror ontology/clauses.json. Each synonym is a skos:altLabel.
+
+lo:Contract a owl:Class ;
+  rdfs:label "Contract" ;
+  skos:altLabel "Agreement" ;
+  skos:definition "One version of a contract the firm reviews or relies on: a vendor draft, a firm draft, an amendment or the executed agreement." .
+
+lo:Clause a owl:Class ;
+  rdfs:label "Clause" ;
+  skos:altLabel "Section" ;
+  skos:definition "A numbered clause of a contract, classified to one clause type from the taxonomy." .
+
+lo:IndemnityCapClause a owl:Class ;
+  rdfs:label "Vendor indemnity cap" ;
+  skos:altLabel "indemnity cap", "vendor indemnity cap", "cap on indemnification", "indemnification limit", "data breach cap" ;
+  skos:definition "The maximum a vendor pays for indemnified claims, usually a percentage of total contract value (TCV). Governs the data breach cap in the Kestrel and Alder agreements." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:LimitationOfLiabilityClause a owl:Class ;
+  rdfs:label "Limitation of liability" ;
+  skos:altLabel "liability cap", "limitation of liability", "LoL", "cap on damages", "general liability cap" ;
+  skos:definition "The general cap on each party's total liability, usually expressed as months of fees paid or payable." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:LiabilityCarveOutsClause a owl:Class ;
+  rdfs:label "Liability carve-outs" ;
+  skos:altLabel "carve-out", "exclusions from the cap", "uncapped liability", "super-cap" ;
+  skos:definition "Claims excluded from the liability and indemnity caps, such as confidentiality breaches or data breaches." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:IndemnificationClause a owl:Class ;
+  rdfs:label "Indemnification" ;
+  skos:altLabel "indemnity", "indemnify", "hold harmless", "defence and indemnity" ;
+  skos:definition "The vendor's obligation to defend and pay third-party claims, such as intellectual property infringement or data breach." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:ConfidentialityClause a owl:Class ;
+  rdfs:label "Confidentiality" ;
+  skos:altLabel "non-disclosure", "NDA", "confidential information", "secrecy" ;
+  skos:definition "Obligations to protect the other party's non-public information, and how long they survive termination." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:DataProtectionClause a owl:Class ;
+  rdfs:label "Data protection and breach notice" ;
+  skos:altLabel "data processing", "privacy", "personal data", "breach notification", "security incident notice" ;
+  skos:definition "Obligations on personal and customer data, including how fast the vendor must notify the customer of a security incident." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:SecurityClause a owl:Class ;
+  rdfs:label "Security controls and certification" ;
+  skos:altLabel "information security", "security measures", "safeguards", "certification", "SOC 2" ;
+  skos:definition "The vendor's security program and any independent certification, such as SOC 2 Type II or ISO/IEC 27001." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:ServiceLevelsClause a owl:Class ;
+  rdfs:label "Service levels" ;
+  skos:altLabel "SLA", "service level agreement", "availability commitment", "uptime", "service levels" ;
+  skos:definition "Measurable performance commitments, such as monthly availability." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:ServiceCreditsClause a owl:Class ;
+  rdfs:label "Service credits" ;
+  skos:altLabel "credits", "service credit", "SLA credits", "fee credits" ;
+  skos:definition "Fee credits the vendor gives when service levels are missed, and whether they are the sole remedy." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:TermAndRenewalClause a owl:Class ;
+  rdfs:label "Term and renewal" ;
+  skos:altLabel "term", "auto-renewal", "automatic renewal", "renewal", "non-renewal notice" ;
+  skos:definition "The initial term, whether the agreement renews automatically, and the notice needed to stop renewal." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:TerminationForConvenienceClause a owl:Class ;
+  rdfs:label "Termination for convenience" ;
+  skos:altLabel "T4C", "termination without cause", "convenience termination", "termination at will" ;
+  skos:definition "A right to end the contract without proving breach, with its notice period and any fee." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:TerminationForCauseClause a owl:Class ;
+  rdfs:label "Termination for cause" ;
+  skos:altLabel "termination for breach", "material breach", "cure period", "default" ;
+  skos:definition "Rights to end the contract for material breach or insolvency, including the cure period." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:PaymentTermsClause a owl:Class ;
+  rdfs:label "Payment terms" ;
+  skos:altLabel "payment", "net terms", "invoicing", "due date" ;
+  skos:definition "How long the customer has to pay an invoice, and any right to withhold disputed amounts." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:PriceChangesClause a owl:Class ;
+  rdfs:label "Price changes" ;
+  skos:altLabel "fee increase", "price increase", "indexation", "rate changes", "price escalation" ;
+  skos:definition "Rules for increasing fees during the term, including any annual cap on increases." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:IpOwnershipClause a owl:Class ;
+  rdfs:label "Ownership of data and outputs" ;
+  skos:altLabel "intellectual property", "IP ownership", "work product", "ownership of outputs", "licence" ;
+  skos:definition "Who owns customer data, generated outputs and the vendor's platform." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:AuditRightsClause a owl:Class ;
+  rdfs:label "Audit rights" ;
+  skos:altLabel "audit", "right to audit", "inspection rights", "compliance audit" ;
+  skos:definition "The customer's right to audit the vendor's compliance, with notice and frequency terms." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:InsuranceClause a owl:Class ;
+  rdfs:label "Insurance" ;
+  skos:altLabel "cyber insurance", "cyber liability insurance", "insurance cover", "insurance requirements" ;
+  skos:definition "Insurance the vendor must carry, such as cyber liability cover and its limits." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:AssignmentClause a owl:Class ;
+  rdfs:label "Assignment" ;
+  skos:altLabel "assignment and transfer", "change of control", "transfer of agreement", "successors and assigns" ;
+  skos:definition "Whether a party may transfer the agreement, and whether consent is needed." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:SubcontractingClause a owl:Class ;
+  rdfs:label "Subcontracting" ;
+  skos:altLabel "subcontractors", "sub-processors", "delegation", "use of third parties" ;
+  skos:definition "Whether the vendor may use subcontractors, with consent or notice, and whether the vendor stays liable for them." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:GoverningLawClause a owl:Class ;
+  rdfs:label "Governing law" ;
+  skos:altLabel "choice of law", "applicable law", "law of the contract", "governing law and jurisdiction" ;
+  skos:definition "The jurisdiction whose law governs the contract." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:DisputeResolutionClause a owl:Class ;
+  rdfs:label "Dispute resolution" ;
+  skos:altLabel "disputes", "forum selection", "exclusive jurisdiction", "arbitration" ;
+  skos:definition "How disputes are resolved: escalation steps, arbitration or courts, and the forum." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:ForceMajeureClause a owl:Class ;
+  rdfs:label "Force majeure" ;
+  skos:altLabel "act of god", "excused performance", "events beyond control" ;
+  skos:definition "Relief from performance for events beyond a party's reasonable control." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:NoticesClause a owl:Class ;
+  rdfs:label "Notices" ;
+  skos:altLabel "notice provisions", "notice addresses", "service of notices" ;
+  skos:definition "How formal notices are given, to whom, and when they take effect." ;
+  rdfs:subClassOf lo:Clause .
+
+lo:OtherClause a owl:Class ;
+  rdfs:label "Other" ;
+  skos:altLabel "general", "miscellaneous", "boilerplate" ;
+  skos:definition "Any clause not covered by the taxonomy, such as definitions, general boilerplate, or amendment confirmations." ;
+  rdfs:subClassOf lo:Clause .
+
+# Relationships between clauses, contracts and the playbook.
+
+lo:partOf a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "part of" ;
+  skos:definition "The contract version a clause belongs to." ;
+  rdfs:domain lo:Clause ;
+  rdfs:range lo:Contract .
+
+lo:governedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "governed by" ;
+  skos:definition "The playbook position a clause is reviewed against. Client postures override its fallback but never its walk-away." ;
+  rdfs:domain lo:Clause ;
+  rdfs:range lo:PlaybookPosition .

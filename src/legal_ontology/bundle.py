@@ -2,10 +2,14 @@
 
   uv run --with rdflib python -m legal_ontology.bundle
 
-  domains.jsonl   Firm > Practice group > Client > Matter (with parent ids, so the tree survives)
-  pages.jsonl     curated pages from ontology/pages/*.md
-  concepts.jsonl  canonical legal concepts (grounding vocabulary)
-  model.jsonl     classes, properties and relationships from ontology/legal.ttl
+  domains.jsonl        Firm > Practice group > Client > Matter (with parent ids, so the tree survives)
+  pages.jsonl          curated pages from ontology/pages/*.md (includes the playbook position pages)
+  concepts.jsonl       canonical legal concepts (grounding vocabulary)
+  model.jsonl          classes, properties and relationships from ontology/legal.ttl
+  clauses.jsonl        clause taxonomy from ontology/clauses.json
+  positions.jsonl      playbook positions (preferred, fallback, walk-away) from ontology/playbook/positions.json
+  client_posture.jsonl client-specific overrides with provenance, from ontology/playbook/client_posture.json
+  contracts.jsonl      one row per contract version, from data/contracts/contracts.json
 """
 import json
 import re
@@ -80,10 +84,29 @@ def model():
     return sorted(rows, key=lambda r: (r["kind"], r["id"]))
 
 
+def contract_taxonomy():
+    return json.loads((ROOT / "ontology" / "clauses.json").read_text())["clauses"]
+
+
+def positions():
+    return json.loads((ROOT / "ontology" / "playbook" / "positions.json").read_text())["positions"]
+
+
+def client_posture():
+    return json.loads((ROOT / "ontology" / "playbook" / "client_posture.json").read_text())["postures"]
+
+
+def contracts():
+    return json.loads((ROOT / "data" / "contracts" / "contracts.json").read_text())["contracts"]
+
+
 def main():
     concepts = json.loads((ROOT / "ontology" / "concepts.json").read_text())["concepts"]
     print({"domains": jsonl("domains.jsonl", domains()), "pages": jsonl("pages.jsonl", pages()),
-           "concepts": jsonl("concepts.jsonl", concepts), "model": jsonl("model.jsonl", model())})
+           "concepts": jsonl("concepts.jsonl", concepts), "model": jsonl("model.jsonl", model()),
+           "clauses": jsonl("clauses.jsonl", contract_taxonomy()), "positions": jsonl("positions.jsonl", positions()),
+           "client_posture": jsonl("client_posture.jsonl", client_posture()),
+           "contracts": jsonl("contracts.jsonl", contracts())})
 
 
 if __name__ == "__main__":

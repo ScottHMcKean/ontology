@@ -1,15 +1,21 @@
 -- Stage 4 (semantic memory, "dreaming"): distill a session plus the evidence it fetched into a decision.
 -- Stand-in for Agent Memory's managed dreaming pipeline. Output is always a DRAFT page for a steward.
+-- Dreaming reads the session files and the sessions logged live from any assistant (memory_log_session).
 CREATE OR REPLACE TABLE {{schema}}.session_evidence AS
-SELECT s.session_id, s.user, s.assistant, s.matter_id, s.started_at,
+WITH all_sessions AS (
+  SELECT session_id, user, assistant, matter_id, started_at, events, 'sessions' AS source_table FROM {{schema}}.sessions
+  UNION ALL
+  SELECT session_id, user, assistant, matter_id, started_at, events, 'sessions_live' AS source_table FROM {{schema}}.sessions_live
+)
+SELECT s.session_id, s.user, s.assistant, s.matter_id, s.started_at, s.source_table,
        concat_ws('\n', transform(s.events, e -> concat(e.ts, ' [', e.type, coalesce(concat(' ', e.tool), ''), '] ',
          coalesce(e.text, ''), coalesce(concat(' (source: ', e.ref, ')'), '')))) AS transcript,
        filter(transform(s.events, e -> e.ref), x -> x IS NOT NULL) AS refs
-FROM {{schema}}.sessions s
+FROM all_sessions s
 WHERE exists(s.events, e -> e.type = 'tool_result');
 
 CREATE OR REPLACE TABLE {{schema}}.memories
-COMMENT 'Decisions distilled from sessions (semantic memory), with evidence and valid time.' AS
+COMMENT 'Decisions distilled from sessions (semantic memory). Scope keys: user and matter_id. source_table says which session table it came from.' AS
 WITH ctx AS (
   SELECT e.*,
          concat_ws('\n\n---\n\n', collect_list(concat('SOURCE ', n.source_path, ' (', n.source_system, ', ', coalesce(CAST(n.source_date AS STRING), ''), '):\n', substr(n.body, 1, 3000)))) AS sources
@@ -34,7 +40,7 @@ gen AS (
   FROM ctx
 )
 SELECT
-  concat('mem-', session_id) AS memory_id, session_id, user, assistant, matter_id,
+  concat('mem-', session_id) AS memory_id, session_id, user, assistant, matter_id, source_table,
   from_json(regexp_extract(raw, '(\\{[\\s\\S]*\\})', 1),
     'title STRING, summary STRING, attribute STRING, value STRING, decided_by STRING, valid_from STRING, rationale STRING, overrides STRING, evidence ARRAY<STRING>, concepts ARRAY<STRING>') AS d,
   raw, current_timestamp() AS learned_at, '{{llm}}' AS model

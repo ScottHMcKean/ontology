@@ -219,3 +219,60 @@ def model(w):
 
 def audit_rows(w, n=100):
     return sql(w, f"SELECT * FROM {SCHEMA}.audit_log ORDER BY event_time DESC LIMIT {int(n)}")
+
+
+# ---------------------------------------------------------------- contract review (another engineer builds the view)
+
+REVIEW_VIEW = f"{SCHEMA}.review_findings_governed"
+MISSING_VIEW_MSG = ("review_findings_governed is not available yet. The contract review pipeline (pipeline/sql/70+) "
+                    "creates it; until then there are no reviews to show.")
+
+
+def _view_missing(e):
+    m = str(e)
+    return "TABLE_OR_VIEW_NOT_FOUND" in m or "cannot be found" in m or "does not exist" in m
+
+
+def review_findings(w, contract_id=None, version=None):
+    """Findings from the governed view, with the caller's latest decision per finding. Returns (rows, error)."""
+    try:
+        rows = sql(w, f"""SELECT f.*, d.decision, d.comment AS decision_comment, d.decided_by, d.decided_at
+            FROM {REVIEW_VIEW} f
+            LEFT JOIN (SELECT review_id, clause_id, max_by(decision, decided_at) AS decision,
+                              max_by(comment, decided_at) AS comment, max_by(decided_by, decided_at) AS decided_by,
+                              max(decided_at) AS decided_at
+                       FROM {SCHEMA}.review_decisions GROUP BY review_id, clause_id) d
+              ON d.review_id = f.review_id AND d.clause_id = f.clause_id
+            WHERE (:c IS NULL OR f.contract_id = :c) AND (:v IS NULL OR f.version = :v)
+            ORDER BY f.contract_id, f.version, f.clause_id""", c=contract_id, v=version)
+        return rows, None
+    except RuntimeError as e:
+        if _view_missing(e):
+            return [], MISSING_VIEW_MSG
+        raise
+
+
+def review_decide(w, review_id, contract_id, version, clause_id, decision, comment=""):
+    if decision not in ("accept", "reject", "edit"):
+        raise ValueError("decision must be accept, reject or edit")
+    _, err = review_findings(w, contract_id, version)
+    if err:
+        raise RuntimeError(err)  # no finding to decide on yet
+    seen = sql(w, f"SELECT 1 AS ok FROM {REVIEW_VIEW} WHERE review_id = :r AND contract_id = :c AND version = :v AND clause_id = :k",
+               r=review_id, c=contract_id, v=version, k=clause_id)
+    if not seen:
+        raise PermissionError("finding not found or not visible to you")
+    sql(w, f"""INSERT INTO {SCHEMA}.review_decisions VALUES (:r, :c, :v, :k, :d, :cm, current_user(), current_timestamp())""",
+        r=review_id, c=contract_id, v=version, k=clause_id, d=decision, cm=(comment or "")[:4000])
+    audit(w, "decide", "review", f"{review_id}:{clause_id}", f"{decision} {contract_id}@{version}"[:2000])
+    return {"review_id": review_id, "contract_id": contract_id, "version": version, "clause_id": clause_id,
+            "decision": decision, "recorded": True}
+
+
+def firm_approved(w, q=None, n=20):
+    """Tier 2: what the firm has approved (published pages and approved skills), read through the knowledge view."""
+    if q:
+        hits, _ = search(w, q, n=n, kinds=["page", "skill"])
+        return [h for h in hits if h["state"] == "PUBLISHED"]
+    return sql(w, f"""SELECT id, kind, title, description, matter_id, learned_at FROM {SCHEMA}.knowledge
+        WHERE state = 'PUBLISHED' AND kind IN ('page', 'skill') ORDER BY learned_at DESC LIMIT {int(n)}""")

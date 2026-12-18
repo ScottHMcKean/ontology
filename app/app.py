@@ -7,16 +7,20 @@
 - GET  /review    steward queue: draft pages (dreaming, agents) and SKILL.md candidates
 - GET  /model     the domain tree and the ontology model
 - GET  /audit     every write and agent call
+- GET  /memory    tier 1 (yours and matter memory) beside tier 2 (firm-approved)
+- GET  /contracts contract reviews from review_findings_governed, with accept / reject per finding
 """
 import json
 import os
 from pathlib import Path
+from urllib.parse import urlencode
 
 import markdown as md
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
+import memory
 import store
 
 app = FastAPI(title="Legal ontology shim")
@@ -106,6 +110,41 @@ def audit(request: Request):
     return page(request, "audit.html", rows=store.audit_rows(uw(request)))
 
 
+@app.get("/memory", response_class=HTMLResponse)
+def memory_page(request: Request, q: str = ""):
+    w = uw(request)
+    mine = memory.recall(w, "user", q or None, n=20)
+    matter = memory.recall(w, "matter", q or None, n=20)
+    firm = store.firm_approved(w, q or None, n=20)
+    return page(request, "memory.html", q=q, mine=mine, matter=matter, firm=firm)
+
+
+@app.get("/contracts", response_class=HTMLResponse)
+def contracts(request: Request, contract_id: str = "", version: str = "", msg: str = ""):
+    w = uw(request)
+    rows, err = store.review_findings(w, contract_id or None, version or None)
+    reviews = {}
+    for r in rows:
+        key = (r["contract_id"], r["version"])
+        reviews.setdefault(key, {"contract_id": r["contract_id"], "version": r["version"], "findings": []})
+        reviews[key]["findings"].append(r)
+    return page(request, "contracts.html", reviews=list(reviews.values()), err=err, contract_id=contract_id,
+                version=version, msg=msg)
+
+
+@app.post("/contracts/decide")
+def contracts_decide(request: Request, review_id: str = Form(...), contract_id: str = Form(...),
+                     version: str = Form(...), clause_id: str = Form(...), decision: str = Form(...),
+                     comment: str = Form("")):
+    w = uw(request)
+    try:
+        store.review_decide(w, review_id, contract_id, version, clause_id, decision, comment)
+        msg = f"Recorded {decision} on {clause_id} ({contract_id} {version})"
+    except (RuntimeError, PermissionError, ValueError) as e:
+        msg = str(e)
+    return RedirectResponse("/contracts?" + urlencode({"contract_id": contract_id, "version": version, "msg": msg}), status_code=303)
+
+
 # ---------------------------------------------------------------- MCP
 
 def _s(t, **kw):
@@ -145,6 +184,39 @@ TOOLS = [
          "user_question": _s("string"), "search_query": _s("string"),
          "citations": _s("array", items=_s("object")), "feedback": _s("array", items=_s("object")),
          "outcome": _s("string")})},
+    {"name": "memory_log_session",
+     "description": ("Shim extension (not in managed Unity Ontology): log a session from any assistant, or append events "
+                     "to one already logged. Stored as the caller and audited. Dreaming distills it into tier 1 memory."),
+     "inputSchema": _s("object", required=["assistant", "matter_id", "events"], properties={
+         "assistant": _s("string", description="Which assistant, e.g. Drafting assistant"),
+         "matter_id": _s("string", description="e.g. M-2026-001. Must be a matter you can see."),
+         "session_id": _s("string", description="Optional. Reuse one you logged to append events."),
+         "started_at": _s("string", description="Optional ISO timestamp"),
+         "events": _s("array", minItems=1, maxItems=200, items=_s("object", required=["type"], properties={
+             "ts": _s("string"), "type": _s("string", enum=list(memory.EVENT_TYPES)), "text": _s("string"),
+             "tool": _s("string"), "ref": _s("string"), "note": _s("string"), "args": _s("object")}))})},
+    {"name": "memory_recall",
+     "description": ("Shim extension: tier 1 memory for the caller, the same whichever assistant asks. scope user: the "
+                     "caller's own memories and sessions. scope matter: memories for matters the caller can see. "
+                     "Optional query filters by keyword."),
+     "inputSchema": _s("object", properties={
+         "scope": _s("string", enum=["user", "matter"], default="user"),
+         "query": _s("string", description="Optional keywords, e.g. 'indemnity cap renewal'"),
+         "max_results": _s("integer", minimum=1, maximum=50, default=10)})},
+    {"name": "review_findings",
+     "description": ("Shim extension: contract review findings for a contract, from review_findings_governed, with "
+                     "your latest decision per finding. Returns a message if the review view is not built yet."),
+     "inputSchema": _s("object", required=["contract_id"], properties={
+         "contract_id": _s("string", description="e.g. kestrel-orbis-msa"),
+         "version": _s("string", description="e.g. v1, v2, amendment-1, executed")})},
+    {"name": "review_decide",
+     "description": ("Shim extension: record a lawyer's accept, reject or edit on one review finding. Stored as the "
+                     "caller and audited."),
+     "inputSchema": _s("object", required=["review_id", "contract_id", "version", "clause_id", "decision"], properties={
+         "review_id": _s("string"), "contract_id": _s("string"), "version": _s("string"),
+         "clause_id": _s("string", description="e.g. 12.2"),
+         "decision": _s("string", enum=["accept", "reject", "edit"]),
+         "comment": _s("string", maxLength=4000)})},
     {"name": "memory_facts",
      "description": ("Shim extension (not in managed Unity Ontology): bi-temporal facts for a matter. valid_on returns "
                      "what was true on a date; known_on returns what the firm knew by a date. Use both to explain "
@@ -192,6 +264,21 @@ def tool_call(w, name, args):
         return {"accepted": True}
     if name == "memory_facts":
         return {"facts": store.facts(w, args["matter_id"], args.get("valid_on"), args.get("known_on"))}
+    if name == "memory_log_session":
+        return memory.log_session(w, args["assistant"], args["matter_id"], args["events"],
+                                  session_id=args.get("session_id"), started_at=args.get("started_at"))
+    if name == "memory_recall":
+        rows = memory.recall(w, args.get("scope", "user"), args.get("query"), args.get("max_results", 10))
+        return {"scope": args.get("scope", "user"), "memories": rows}
+    if name == "review_findings":
+        rows, err = store.review_findings(w, args["contract_id"], args.get("version"))
+        out = {"contract_id": args["contract_id"], "version": args.get("version"), "findings": rows}
+        if err:
+            out["message"] = err
+        return out
+    if name == "review_decide":
+        return store.review_decide(w, args["review_id"], args["contract_id"], args["version"], args["clause_id"],
+                                   args["decision"], args.get("comment", ""))
     raise ValueError(f"unknown tool {name}")
 
 

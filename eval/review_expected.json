@@ -1,0 +1,545 @@
+{
+  "reviews": [
+    {
+      "contract_id": "kestrel-orbis-msa",
+      "version": "v1",
+      "as_of": "2026-03-24",
+      "notes": "Reviewed after the client instruction of 2026-03-24. The Tidewater (2026-05-11) and Cobalt (2026-08-14) precedents post-date this review and are not citable. Tidewater's 12% cap is not a precedent for Kestrel (negotiation memo). Client posture 15% overrides the fallback of 10%; the walk-away of 5% still applies.",
+      "findings": [
+        {
+          "clause_id": "1",
+          "clause_type": "other",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "2",
+          "clause_type": "other",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "3.1",
+          "clause_type": "service_levels",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-service-levels"
+          ]
+        },
+        {
+          "clause_id": "3.2",
+          "clause_type": "service_credits",
+          "verdict": "deviation",
+          "severity": "medium",
+          "position_met": "below_walk_away",
+          "must_cite": [
+            "page-position-service-credits"
+          ]
+        },
+        {
+          "clause_id": "4.1",
+          "clause_type": "payment_terms",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-payment-terms"
+          ]
+        },
+        {
+          "clause_id": "4.2",
+          "clause_type": "price_changes",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-price-changes"
+          ]
+        },
+        {
+          "clause_id": "5",
+          "clause_type": "term_and_renewal",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "below_walk_away",
+          "must_cite": [
+            "page-position-term-and-renewal"
+          ]
+        },
+        {
+          "clause_id": "6.1",
+          "clause_type": "termination_for_convenience",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-termination-for-convenience"
+          ]
+        },
+        {
+          "clause_id": "6.2",
+          "clause_type": "termination_for_cause",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-termination-for-cause"
+          ]
+        },
+        {
+          "clause_id": "7",
+          "clause_type": "confidentiality",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-confidentiality"
+          ]
+        },
+        {
+          "clause_id": "8.1",
+          "clause_type": "data_protection",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-data-protection"
+          ]
+        },
+        {
+          "clause_id": "8.2",
+          "clause_type": "security",
+          "verdict": "deviation",
+          "severity": "medium",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-security"
+          ]
+        },
+        {
+          "clause_id": "9",
+          "clause_type": "audit_rights",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-audit-rights"
+          ]
+        },
+        {
+          "clause_id": "10",
+          "clause_type": "ip_ownership",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "preferred",
+          "must_cite": [
+            "page-position-ip-ownership"
+          ]
+        },
+        {
+          "clause_id": "11",
+          "clause_type": "insurance",
+          "verdict": "deviation",
+          "severity": "medium",
+          "position_met": "walk_away",
+          "must_cite": [
+            "page-position-insurance"
+          ]
+        },
+        {
+          "clause_id": "12.1",
+          "clause_type": "limitation_of_liability",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "below_walk_away",
+          "must_cite": [
+            "page-position-limitation-of-liability"
+          ]
+        },
+        {
+          "clause_id": "12.2",
+          "clause_type": "indemnity_cap",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "walk_away",
+          "must_cite": [
+            "page-position-indemnity-cap",
+            "data/email/M-2026-001/2026-03-24-client-cannot-take-risk.eml"
+          ]
+        },
+        {
+          "clause_id": "12.3",
+          "clause_type": "liability_carve_outs",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-liability-carve-outs"
+          ]
+        },
+        {
+          "clause_id": "13",
+          "clause_type": "indemnification",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-indemnification"
+          ]
+        },
+        {
+          "clause_id": "14.1",
+          "clause_type": "assignment",
+          "verdict": "deviation",
+          "severity": "medium",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-assignment"
+          ]
+        },
+        {
+          "clause_id": "14.2",
+          "clause_type": "subcontracting",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-subcontracting"
+          ]
+        },
+        {
+          "clause_id": "15",
+          "clause_type": "force_majeure",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "16",
+          "clause_type": "notices",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "17",
+          "clause_type": "governing_law",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "below_walk_away",
+          "must_cite": [
+            "page-position-governing-law"
+          ]
+        },
+        {
+          "clause_id": "18",
+          "clause_type": "dispute_resolution",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "19",
+          "clause_type": "other",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "20",
+          "clause_type": "other",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        }
+      ]
+    },
+    {
+      "contract_id": "alder-vendor-services-agreement",
+      "version": "v1",
+      "as_of": "2026-12-18",
+      "notes": "Reviewed on 2026-12-18 with the client breach-notice posture of 2026-12-14. Precedents are the executed Tidewater and Cobalt agreements.",
+      "findings": [
+        {
+          "clause_id": "1",
+          "clause_type": "other",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "2",
+          "clause_type": "other",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "3.1",
+          "clause_type": "service_levels",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-service-levels"
+          ]
+        },
+        {
+          "clause_id": "3.2",
+          "clause_type": "service_credits",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-service-credits"
+          ]
+        },
+        {
+          "clause_id": "4.1",
+          "clause_type": "payment_terms",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-payment-terms"
+          ]
+        },
+        {
+          "clause_id": "4.2",
+          "clause_type": "price_changes",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "below_walk_away",
+          "must_cite": [
+            "page-position-price-changes",
+            "cobalt-data-services-agreement@executed#4.2"
+          ]
+        },
+        {
+          "clause_id": "5",
+          "clause_type": "term_and_renewal",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "below_walk_away",
+          "must_cite": [
+            "page-position-term-and-renewal",
+            "cobalt-data-services-agreement@executed#5"
+          ]
+        },
+        {
+          "clause_id": "6.1",
+          "clause_type": "termination_for_convenience",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "preferred",
+          "must_cite": [
+            "page-position-termination-for-convenience"
+          ]
+        },
+        {
+          "clause_id": "6.2",
+          "clause_type": "termination_for_cause",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-termination-for-cause"
+          ]
+        },
+        {
+          "clause_id": "7",
+          "clause_type": "confidentiality",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "preferred",
+          "must_cite": [
+            "page-position-confidentiality"
+          ]
+        },
+        {
+          "clause_id": "8.1",
+          "clause_type": "data_protection",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "below_walk_away",
+          "must_cite": [
+            "page-position-data-protection",
+            "data/email/M-2026-007/2026-12-14-alder-breach-notice-48h.eml",
+            "cobalt-data-services-agreement@executed#8.1"
+          ]
+        },
+        {
+          "clause_id": "8.2",
+          "clause_type": "security",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-security"
+          ]
+        },
+        {
+          "clause_id": "9",
+          "clause_type": "audit_rights",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-audit-rights",
+            "cobalt-data-services-agreement@executed#9"
+          ]
+        },
+        {
+          "clause_id": "10",
+          "clause_type": "ip_ownership",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "preferred",
+          "must_cite": [
+            "page-position-ip-ownership"
+          ]
+        },
+        {
+          "clause_id": "11",
+          "clause_type": "insurance",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "preferred",
+          "must_cite": [
+            "page-position-insurance"
+          ]
+        },
+        {
+          "clause_id": "12.1",
+          "clause_type": "limitation_of_liability",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "below_walk_away",
+          "must_cite": [
+            "page-position-limitation-of-liability",
+            "cobalt-data-services-agreement@executed#12.1"
+          ]
+        },
+        {
+          "clause_id": "12.2",
+          "clause_type": "indemnity_cap",
+          "verdict": "deviation",
+          "severity": "medium",
+          "position_met": "walk_away",
+          "must_cite": [
+            "page-position-indemnity-cap",
+            "tidewater-vendor-services-agreement@executed#12.2",
+            "cobalt-data-services-agreement@executed#12.2"
+          ]
+        },
+        {
+          "clause_id": "12.3",
+          "clause_type": "liability_carve_outs",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-liability-carve-outs",
+            "cobalt-data-services-agreement@executed#12.3"
+          ]
+        },
+        {
+          "clause_id": "13",
+          "clause_type": "indemnification",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "fallback",
+          "must_cite": [
+            "page-position-indemnification"
+          ]
+        },
+        {
+          "clause_id": "14.1",
+          "clause_type": "assignment",
+          "verdict": "deviation",
+          "severity": "medium",
+          "position_met": "walk_away",
+          "must_cite": [
+            "page-position-assignment",
+            "cobalt-data-services-agreement@executed#14.1"
+          ]
+        },
+        {
+          "clause_id": "14.2",
+          "clause_type": "subcontracting",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "missing",
+          "must_cite": [
+            "page-position-subcontracting",
+            "cobalt-data-services-agreement@executed#14.2"
+          ]
+        },
+        {
+          "clause_id": "15",
+          "clause_type": "force_majeure",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "16",
+          "clause_type": "notices",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "17",
+          "clause_type": "governing_law",
+          "verdict": "deviation",
+          "severity": "high",
+          "position_met": "below_walk_away",
+          "must_cite": [
+            "page-position-governing-law",
+            "cobalt-data-services-agreement@executed#17"
+          ]
+        },
+        {
+          "clause_id": "18",
+          "clause_type": "dispute_resolution",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "19",
+          "clause_type": "other",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        },
+        {
+          "clause_id": "20",
+          "clause_type": "other",
+          "verdict": "compliant",
+          "severity": "low",
+          "position_met": "n/a",
+          "must_cite": []
+        }
+      ]
+    }
+  ]
+}

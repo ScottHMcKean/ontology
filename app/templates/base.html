@@ -21,9 +21,10 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}bu
 .note{background:#fff8e6;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}
 pre{white-space:pre-wrap;background:#f6f8fa;padding:10px;border-radius:6px;font-size:13px}
 .muted{color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}@media(max-width:800px){.cols{grid-template-columns:1fr}}
 </style></head><body>
 <header><b>Legal ontology shim</b>
-<nav><a href="/">Search</a><a href="/review">Review</a><a href="/model">Model</a><a href="/audit">Audit</a></nav>
+<nav><a href="/">Search</a><a href="/memory">Memory</a><a href="/contracts">Contracts</a><a href="/review">Review</a><a href="/model">Model</a><a href="/audit">Audit</a></nav>
 <span class="me">{{ me.user }}{% if me.persona %} as {{ me.persona }}{% endif %}{% if me.role %} · {{ me.role }}{% endif %}<br>matters: {{ me.matters or "none" }}</span>
 </header>
 <main>{% block content %}{% endblock %}</main></body></html>

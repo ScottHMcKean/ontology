@@ -1,0 +1,1650 @@
+{
+  "documents": [
+    {
+      "contract_id": "kestrel-orbis-msa",
+      "version": "v1",
+      "clauses": [
+        {
+          "clause_id": "1",
+          "heading": "Definitions",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Customer Data means all data, including personal data, that Customer or its users submit to the Services. Confidential Information means non-public information disclosed by one party to the other that is marked as confidential or would reasonably be understood to be confidential. Security Incident means unauthorised access to, or loss, alteration or disclosure of, Customer Data. Services means the services described in the Order Forms. Total Contract Value means the fees payable over the Initial Term, which is $12,000,000."
+        },
+        {
+          "clause_id": "2",
+          "heading": "Services",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Vendor will provide the Services to Customer in accordance with this Agreement and each Order Form. Vendor will perform the Services in a professional and workmanlike manner, consistent with the service description in the Order Form."
+        },
+        {
+          "clause_id": "3.1",
+          "heading": "Availability",
+          "clause_type": "service_levels",
+          "attributes": {
+            "availability_pct": 99.9
+          },
+          "text": "Vendor will make the production Services available at least 99.9% of the time in each calendar month, excluding scheduled maintenance that Vendor notifies to Customer at least 48 hours in advance."
+        },
+        {
+          "clause_id": "3.2",
+          "heading": "Service credits",
+          "clause_type": "service_credits",
+          "attributes": {
+            "max_credit_pct_fees": 3
+          },
+          "text": "If availability in a calendar month falls below the commitment in Section 3.1, Vendor will credit Customer up to 3% of the monthly fees for that month. Service credits are Customer's sole and exclusive remedy for availability failures."
+        },
+        {
+          "clause_id": "4.1",
+          "heading": "Payment terms",
+          "clause_type": "payment_terms",
+          "attributes": {
+            "payment_days": 30
+          },
+          "text": "Customer will pay each undisputed invoice within 30 days after the invoice date. Customer may withhold amounts it disputes in good faith and will notify Vendor of the dispute."
+        },
+        {
+          "clause_id": "4.2",
+          "heading": "Price changes",
+          "clause_type": "price_changes",
+          "attributes": {
+            "annual_increase_pct_max": null
+          },
+          "text": "Vendor may change the fees on 60 days' written notice to Customer, including by an increase at any time, and there is no cap on the amount of any increase."
+        },
+        {
+          "clause_id": "5",
+          "heading": "Term and renewal",
+          "clause_type": "term_and_renewal",
+          "attributes": {
+            "initial_term_months": 36,
+            "auto_renew": true,
+            "nonrenewal_notice_days": 180
+          },
+          "text": "The Initial Term is 36 months from the Effective Date. This Agreement then renews automatically for successive 12-month periods unless Customer gives written notice of non-renewal at least 180 days before the end of the then-current term."
+        },
+        {
+          "clause_id": "6.1",
+          "heading": "Termination for convenience",
+          "clause_type": "termination_for_convenience",
+          "attributes": {
+            "customer_right": false,
+            "notice_days": null,
+            "fee": null
+          },
+          "text": "Only Vendor may terminate this Agreement for convenience, on 90 days' written notice. Customer has no right to terminate this Agreement for convenience."
+        },
+        {
+          "clause_id": "6.2",
+          "heading": "Termination for cause",
+          "clause_type": "termination_for_cause",
+          "attributes": {
+            "cure_period_days": 30
+          },
+          "text": "Either party may terminate this Agreement on written notice if the other party commits a material breach and does not cure it within 30 days after receiving written notice describing the breach."
+        },
+        {
+          "clause_id": "7",
+          "heading": "Confidentiality",
+          "clause_type": "confidentiality",
+          "attributes": {
+            "survival_years": 3
+          },
+          "text": "Each party will protect the other party's Confidential Information with at least reasonable care and will use it only to perform this Agreement. These obligations continue for 3 years after this Agreement ends."
+        },
+        {
+          "clause_id": "8.1",
+          "heading": "Data protection",
+          "clause_type": "data_protection",
+          "attributes": {
+            "breach_notice_hours": null
+          },
+          "text": "Vendor will notify Customer of any Security Incident affecting Customer Data without undue delay, and will give Customer the information it reasonably needs to meet its legal reporting duties."
+        },
+        {
+          "clause_id": "8.2",
+          "heading": "Security controls",
+          "clause_type": "security",
+          "attributes": {
+            "certification": null
+          },
+          "text": "Vendor maintains administrative, physical and technical safeguards that it considers consistent with industry practice."
+        },
+        {
+          "clause_id": "9",
+          "heading": "Audit rights",
+          "clause_type": "audit_rights",
+          "attributes": {
+            "audit_right": false,
+            "audit_notice_days": null
+          },
+          "text": "Vendor will not permit audits of its facilities, systems or records by Customer. On request, Vendor will provide a summary of its most recent third-party audit report."
+        },
+        {
+          "clause_id": "10",
+          "heading": "Intellectual property and data ownership",
+          "clause_type": "ip_ownership",
+          "attributes": {
+            "customer_owns_outputs": true
+          },
+          "text": "As between the parties, Customer owns Customer Data and all outputs generated for Customer by the Services. Vendor owns its platform and tools."
+        },
+        {
+          "clause_id": "11",
+          "heading": "Insurance",
+          "clause_type": "insurance",
+          "attributes": {
+            "cyber_insurance_usd": 1000000
+          },
+          "text": "During the Term and for two years after it ends, Vendor will maintain cyber liability insurance with limits of at least $1,000,000 per claim, and will provide a certificate of insurance on request."
+        },
+        {
+          "clause_id": "12.1",
+          "heading": "Limitation of liability",
+          "clause_type": "limitation_of_liability",
+          "attributes": {
+            "cap_months_fees": 3
+          },
+          "text": "Except as stated in Section 12.3, each party's total liability under this Agreement is limited to the fees paid or payable under this Agreement in the 3 months before the event giving rise to the claim."
+        },
+        {
+          "clause_id": "12.2",
+          "heading": "Vendor indemnity cap",
+          "clause_type": "indemnity_cap",
+          "attributes": {
+            "cap_pct_tcv": 5,
+            "cap_amount_usd": 600000
+          },
+          "text": "Vendor's total liability for claims arising from a data breach of Customer Data is limited to 5% of the Total Contract Value, which is $600,000 on the current TCV."
+        },
+        {
+          "clause_id": "12.3",
+          "heading": "Liability carve-outs",
+          "clause_type": "liability_carve_outs",
+          "attributes": {
+            "confidentiality_carved_out": false,
+            "data_breach_carved_out": false
+          },
+          "text": "The limits in Sections 12.1 and 12.2 apply to all claims, including claims for breach of Section 7 (Confidentiality) and Section 8 (Data protection and security)."
+        },
+        {
+          "clause_id": "13",
+          "heading": "Indemnification",
+          "clause_type": "indemnification",
+          "attributes": {
+            "ip_indemnity": true,
+            "data_indemnity": false
+          },
+          "text": "Vendor will indemnify Customer against third-party claims that the Services infringe a third party's intellectual property rights. Data breach claims are addressed in Section 12."
+        },
+        {
+          "clause_id": "14.1",
+          "heading": "Assignment",
+          "clause_type": "assignment",
+          "attributes": {
+            "vendor_assignment_requires_consent": false,
+            "affiliate_exception_on_notice": false,
+            "successor_exception": false
+          },
+          "text": "Vendor may assign this Agreement, in whole or in part, to any person without Customer's consent."
+        },
+        {
+          "clause_id": "14.2",
+          "heading": "Subcontracting",
+          "clause_type": "subcontracting",
+          "attributes": {
+            "subcontracting_consent_required": false,
+            "subcontracting_notice_days": 30,
+            "vendor_remains_liable": true
+          },
+          "text": "Vendor may subcontract any part of the Services to a third party on 30 days' prior written notice to Customer. Vendor remains responsible for the acts and omissions of its subcontractors."
+        },
+        {
+          "clause_id": "15",
+          "heading": "Force majeure",
+          "clause_type": "force_majeure",
+          "attributes": {},
+          "text": "Neither party is liable for delay or failure caused by events beyond its reasonable control, provided it gives prompt notice and uses reasonable efforts to resume performance. A failure by a subcontractor is not an event beyond control unless the subcontractor is itself affected by such an event."
+        },
+        {
+          "clause_id": "16",
+          "heading": "Notices",
+          "clause_type": "notices",
+          "attributes": {
+            "notice_method": "email"
+          },
+          "text": "Notices must be in writing and sent by email to the notice addresses in the Order Form. Notices of breach or termination must also be sent by courier to the signatory's address. A notice sent by email is effective on the next business day after it is sent."
+        },
+        {
+          "clause_id": "17",
+          "heading": "Governing law",
+          "clause_type": "governing_law",
+          "attributes": {
+            "jurisdiction": "California"
+          },
+          "text": "This Agreement is governed by the laws of the State of California, without regard to its conflict of laws rules."
+        },
+        {
+          "clause_id": "18",
+          "heading": "Dispute resolution",
+          "clause_type": "dispute_resolution",
+          "attributes": {
+            "forum": "courts of California"
+          },
+          "text": "The parties will first refer any dispute to senior executives, who will meet within 30 days. Any dispute not resolved in that time is subject to the exclusive jurisdiction of the state and federal courts located in California."
+        },
+        {
+          "clause_id": "19",
+          "heading": "General",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement may be amended only by a written instrument signed by both parties. A waiver is effective only if it is in writing. If any provision is unenforceable, the remaining provisions continue in effect."
+        },
+        {
+          "clause_id": "20",
+          "heading": "Entire agreement and order of precedence",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement, its Order Forms and its Schedules are the entire agreement between the parties on their subject matter. If they conflict, this Agreement prevails over the Order Forms unless an Order Form refers by number to the clause it overrides."
+        }
+      ]
+    },
+    {
+      "contract_id": "kestrel-orbis-msa",
+      "version": "v2",
+      "clauses": [
+        {
+          "clause_id": "1",
+          "heading": "Definitions",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Customer Data means all data, including personal data, that Customer or its users submit to the Services. Confidential Information means non-public information disclosed by one party to the other that is marked as confidential or would reasonably be understood to be confidential. Security Incident means unauthorised access to, or loss, alteration or disclosure of, Customer Data. Services means the services described in the Order Forms. Total Contract Value means the fees payable over the Initial Term, which is $12,000,000."
+        },
+        {
+          "clause_id": "2",
+          "heading": "Services",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Vendor will provide the Services to Customer in accordance with this Agreement and each Order Form. Vendor will perform the Services in a professional and workmanlike manner, consistent with the service description in the Order Form."
+        },
+        {
+          "clause_id": "3.1",
+          "heading": "Availability",
+          "clause_type": "service_levels",
+          "attributes": {
+            "availability_pct": 99.9
+          },
+          "text": "Vendor will make the production Services available at least 99.9% of the time in each calendar month, excluding scheduled maintenance that Vendor notifies to Customer at least 48 hours in advance."
+        },
+        {
+          "clause_id": "3.2",
+          "heading": "Service credits",
+          "clause_type": "service_credits",
+          "attributes": {
+            "max_credit_pct_fees": 10
+          },
+          "text": "If availability in a calendar month falls below the commitment in Section 3.1, Vendor will credit Customer up to 10% of the monthly fees for that month. Service credits are Customer's sole and exclusive remedy for availability failures."
+        },
+        {
+          "clause_id": "4.1",
+          "heading": "Payment terms",
+          "clause_type": "payment_terms",
+          "attributes": {
+            "payment_days": 45
+          },
+          "text": "Customer will pay each undisputed invoice within 45 days after the invoice date. Customer may withhold amounts it disputes in good faith and will notify Vendor of the dispute."
+        },
+        {
+          "clause_id": "4.2",
+          "heading": "Price changes",
+          "clause_type": "price_changes",
+          "attributes": {
+            "annual_increase_pct_max": 3
+          },
+          "text": "Fees may increase once in each contract year by no more than 3%. Any other change to the fees requires Customer's written consent."
+        },
+        {
+          "clause_id": "5",
+          "heading": "Term and renewal",
+          "clause_type": "term_and_renewal",
+          "attributes": {
+            "initial_term_months": 36,
+            "auto_renew": true,
+            "nonrenewal_notice_days": 60
+          },
+          "text": "The Initial Term is 36 months from the Effective Date. This Agreement then renews automatically for successive 12-month periods unless Customer gives written notice of non-renewal at least 60 days before the end of the then-current term."
+        },
+        {
+          "clause_id": "6.1",
+          "heading": "Termination for convenience",
+          "clause_type": "termination_for_convenience",
+          "attributes": {
+            "customer_right": true,
+            "notice_days": 90,
+            "fee": "none"
+          },
+          "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
+        },
+        {
+          "clause_id": "6.2",
+          "heading": "Termination for cause",
+          "clause_type": "termination_for_cause",
+          "attributes": {
+            "cure_period_days": 30
+          },
+          "text": "Either party may terminate this Agreement on written notice if the other party commits a material breach and does not cure it within 30 days after receiving written notice describing the breach."
+        },
+        {
+          "clause_id": "7",
+          "heading": "Confidentiality",
+          "clause_type": "confidentiality",
+          "attributes": {
+            "survival_years": 5
+          },
+          "text": "Each party will protect the other party's Confidential Information with at least reasonable care and will use it only to perform this Agreement. These obligations continue for 5 years after this Agreement ends."
+        },
+        {
+          "clause_id": "8.1",
+          "heading": "Data protection",
+          "clause_type": "data_protection",
+          "attributes": {
+            "breach_notice_hours": 72
+          },
+          "text": "Vendor will notify Customer of any Security Incident affecting Customer Data within 72 hours after Vendor becomes aware of it, and will give Customer the information it reasonably needs to meet its legal reporting duties."
+        },
+        {
+          "clause_id": "8.2",
+          "heading": "Security controls",
+          "clause_type": "security",
+          "attributes": {
+            "certification": "SOC 2 Type II"
+          },
+          "text": "Vendor will maintain an information security program covering the Services and will keep its controls certified under SOC 2 Type II. Vendor will provide the current audit report to Customer on request."
+        },
+        {
+          "clause_id": "9",
+          "heading": "Audit rights",
+          "clause_type": "audit_rights",
+          "attributes": {
+            "audit_right": true,
+            "audit_notice_days": 30
+          },
+          "text": "Customer may audit Vendor's compliance with this Agreement once in each contract year, on 30 days' written notice, during business hours."
+        },
+        {
+          "clause_id": "10",
+          "heading": "Intellectual property and data ownership",
+          "clause_type": "ip_ownership",
+          "attributes": {
+            "customer_owns_outputs": true
+          },
+          "text": "As between the parties, Customer owns Customer Data and all outputs generated for Customer by the Services. Vendor owns its platform and tools."
+        },
+        {
+          "clause_id": "11",
+          "heading": "Insurance",
+          "clause_type": "insurance",
+          "attributes": {
+            "cyber_insurance_usd": 2000000
+          },
+          "text": "During the Term and for two years after it ends, Vendor will maintain cyber liability insurance with limits of at least $2,000,000 per claim, and will provide a certificate of insurance on request."
+        },
+        {
+          "clause_id": "12.1",
+          "heading": "Limitation of liability",
+          "clause_type": "limitation_of_liability",
+          "attributes": {
+            "cap_months_fees": 12
+          },
+          "text": "Except as stated in Section 12.3, each party's total liability under this Agreement is limited to the fees paid or payable under this Agreement in the 12 months before the event giving rise to the claim."
+        },
+        {
+          "clause_id": "12.2",
+          "heading": "Vendor indemnity cap",
+          "clause_type": "indemnity_cap",
+          "attributes": {
+            "cap_pct_tcv": 10,
+            "cap_amount_usd": 1200000
+          },
+          "text": "Vendor's total liability for claims arising from a data breach of Customer Data is limited to 10% of the Total Contract Value, which is $1,200,000 on the current TCV."
+        },
+        {
+          "clause_id": "12.3",
+          "heading": "Liability carve-outs",
+          "clause_type": "liability_carve_outs",
+          "attributes": {
+            "confidentiality_carved_out": false,
+            "data_breach_carved_out": false
+          },
+          "text": "The limits in Sections 12.1 and 12.2 apply to all claims, including claims for breach of Section 7 (Confidentiality) and Section 8 (Data protection and security)."
+        },
+        {
+          "clause_id": "13",
+          "heading": "Indemnification",
+          "clause_type": "indemnification",
+          "attributes": {
+            "ip_indemnity": true,
+            "data_indemnity": false
+          },
+          "text": "Vendor will indemnify Customer against third-party claims that the Services infringe a third party's intellectual property rights. Data breach claims are addressed in Section 12."
+        },
+        {
+          "clause_id": "14.1",
+          "heading": "Assignment",
+          "clause_type": "assignment",
+          "attributes": {
+            "vendor_assignment_requires_consent": true,
+            "affiliate_exception_on_notice": true,
+            "successor_exception": false
+          },
+          "text": "Vendor may not assign this Agreement without Customer's prior written consent, except that Vendor may assign to an Affiliate on written notice to Customer."
+        },
+        {
+          "clause_id": "14.2",
+          "heading": "Subcontracting",
+          "clause_type": "subcontracting",
+          "attributes": {
+            "subcontracting_consent_required": false,
+            "subcontracting_notice_days": 30,
+            "vendor_remains_liable": true
+          },
+          "text": "Vendor may subcontract any part of the Services to a third party on 30 days' prior written notice to Customer. Vendor remains responsible for the acts and omissions of its subcontractors."
+        },
+        {
+          "clause_id": "15",
+          "heading": "Force majeure",
+          "clause_type": "force_majeure",
+          "attributes": {},
+          "text": "Neither party is liable for delay or failure caused by events beyond its reasonable control, provided it gives prompt notice and uses reasonable efforts to resume performance. A failure by a subcontractor is not an event beyond control unless the subcontractor is itself affected by such an event."
+        },
+        {
+          "clause_id": "16",
+          "heading": "Notices",
+          "clause_type": "notices",
+          "attributes": {
+            "notice_method": "email"
+          },
+          "text": "Notices must be in writing and sent by email to the notice addresses in the Order Form. Notices of breach or termination must also be sent by courier to the signatory's address. A notice sent by email is effective on the next business day after it is sent."
+        },
+        {
+          "clause_id": "17",
+          "heading": "Governing law",
+          "clause_type": "governing_law",
+          "attributes": {
+            "jurisdiction": "New York"
+          },
+          "text": "This Agreement is governed by the laws of the State of New York, without regard to its conflict of laws rules."
+        },
+        {
+          "clause_id": "18",
+          "heading": "Dispute resolution",
+          "clause_type": "dispute_resolution",
+          "attributes": {
+            "forum": "courts of New York"
+          },
+          "text": "The parties will first refer any dispute to senior executives, who will meet within 30 days. Any dispute not resolved in that time is subject to the exclusive jurisdiction of the state and federal courts located in New York."
+        },
+        {
+          "clause_id": "19",
+          "heading": "General",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement may be amended only by a written instrument signed by both parties. A waiver is effective only if it is in writing. If any provision is unenforceable, the remaining provisions continue in effect."
+        },
+        {
+          "clause_id": "20",
+          "heading": "Entire agreement and order of precedence",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement, its Order Forms and its Schedules are the entire agreement between the parties on their subject matter. If they conflict, this Agreement prevails over the Order Forms unless an Order Form refers by number to the clause it overrides."
+        }
+      ]
+    },
+    {
+      "contract_id": "kestrel-orbis-msa",
+      "version": "amendment-1",
+      "clauses": [
+        {
+          "clause_id": "1",
+          "heading": "Background",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "The parties entered into the Master Services Agreement in the form of draft v2 dated 2026-04-10 (the Agreement). The parties now amend the Agreement as set out in this Amendment No. 1."
+        },
+        {
+          "clause_id": "2",
+          "heading": "Definitions and interpretation",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Capitalised terms have the meanings given in the Agreement. A reference to a Section is a reference to a Section of the Agreement."
+        },
+        {
+          "clause_id": "3.1",
+          "heading": "Vendor indemnity cap",
+          "clause_type": "indemnity_cap",
+          "attributes": {
+            "cap_pct_tcv": 15,
+            "cap_amount_usd": 1800000
+          },
+          "text": "Section 12.2 is replaced with the following: Vendor's total liability for claims arising from a data breach of Customer Data is limited to 15% of the Total Contract Value, which is $1,800,000."
+        },
+        {
+          "clause_id": "3.2",
+          "heading": "Confidentiality carve-out",
+          "clause_type": "liability_carve_outs",
+          "attributes": {
+            "confidentiality_carved_out": true,
+            "data_breach_carved_out": false
+          },
+          "text": "The following sentence is added at the end of Section 12.3: The limits in Sections 12.1 and 12.2 do not apply to breach of Section 7 (Confidentiality)."
+        },
+        {
+          "clause_id": "3.3",
+          "heading": "Limitation of liability",
+          "clause_type": "limitation_of_liability",
+          "attributes": {
+            "cap_months_fees": 12
+          },
+          "text": "Section 12.1 is confirmed without change: each party's liability is limited to the fees paid or payable in the 12 months before the event giving rise to the claim."
+        },
+        {
+          "clause_id": "4",
+          "heading": "Service levels",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Section 3 (Service levels) is confirmed without change."
+        },
+        {
+          "clause_id": "5",
+          "heading": "Fees and payment",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Section 4 (Fees and payment) is confirmed without change."
+        },
+        {
+          "clause_id": "6",
+          "heading": "Term and renewal",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Section 5 (Term and renewal) is confirmed without change."
+        },
+        {
+          "clause_id": "7",
+          "heading": "Termination",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Section 6 (Termination) is confirmed without change."
+        },
+        {
+          "clause_id": "8",
+          "heading": "Confidentiality",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Section 7 (Confidentiality) is confirmed without change, subject to the carve-out in Section 12.3 as amended by this Amendment."
+        },
+        {
+          "clause_id": "9",
+          "heading": "Data protection and security",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Section 8 (Data protection and security) is confirmed without change."
+        },
+        {
+          "clause_id": "10",
+          "heading": "Audit rights",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Section 9 (Audit rights) is confirmed without change."
+        },
+        {
+          "clause_id": "11",
+          "heading": "Intellectual property and data ownership",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Section 10 is confirmed without change."
+        },
+        {
+          "clause_id": "12",
+          "heading": "Insurance",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Section 11 (Insurance) is confirmed without change."
+        },
+        {
+          "clause_id": "13",
+          "heading": "Indemnification and assignment",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Sections 13 and 14 are confirmed without change."
+        },
+        {
+          "clause_id": "14",
+          "heading": "Force majeure, notices and governing law",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Sections 15, 16 and 17 are confirmed without change."
+        },
+        {
+          "clause_id": "15",
+          "heading": "Dispute resolution and general terms",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Sections 18, 19 and 20 are confirmed without change."
+        },
+        {
+          "clause_id": "16",
+          "heading": "Effect of this Amendment",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Except as amended by this Amendment No. 1, the Agreement remains in full force and effect. If this Amendment conflicts with the Agreement, this Amendment prevails."
+        }
+      ]
+    },
+    {
+      "contract_id": "kestrel-orbis-msa",
+      "version": "executed",
+      "clauses": [
+        {
+          "clause_id": "1",
+          "heading": "Definitions",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Customer Data means all data, including personal data, that Customer or its users submit to the Services. Confidential Information means non-public information disclosed by one party to the other that is marked as confidential or would reasonably be understood to be confidential. Security Incident means unauthorised access to, or loss, alteration or disclosure of, Customer Data. Services means the services described in the Order Forms. Total Contract Value means the fees payable over the Initial Term, which is $12,000,000."
+        },
+        {
+          "clause_id": "2",
+          "heading": "Services",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Vendor will provide the Services to Customer in accordance with this Agreement and each Order Form. Vendor will perform the Services in a professional and workmanlike manner, consistent with the service description in the Order Form."
+        },
+        {
+          "clause_id": "3.1",
+          "heading": "Availability",
+          "clause_type": "service_levels",
+          "attributes": {
+            "availability_pct": 99.9
+          },
+          "text": "Vendor will make the production Services available at least 99.9% of the time in each calendar month, excluding scheduled maintenance that Vendor notifies to Customer at least 48 hours in advance."
+        },
+        {
+          "clause_id": "3.2",
+          "heading": "Service credits",
+          "clause_type": "service_credits",
+          "attributes": {
+            "max_credit_pct_fees": 10
+          },
+          "text": "If availability in a calendar month falls below the commitment in Section 3.1, Vendor will credit Customer up to 10% of the monthly fees for that month. Service credits are Customer's sole and exclusive remedy for availability failures."
+        },
+        {
+          "clause_id": "4.1",
+          "heading": "Payment terms",
+          "clause_type": "payment_terms",
+          "attributes": {
+            "payment_days": 45
+          },
+          "text": "Customer will pay each undisputed invoice within 45 days after the invoice date. Customer may withhold amounts it disputes in good faith and will notify Vendor of the dispute."
+        },
+        {
+          "clause_id": "4.2",
+          "heading": "Price changes",
+          "clause_type": "price_changes",
+          "attributes": {
+            "annual_increase_pct_max": 3
+          },
+          "text": "Fees may increase once in each contract year by no more than 3%. Any other change to the fees requires Customer's written consent."
+        },
+        {
+          "clause_id": "5",
+          "heading": "Term and renewal",
+          "clause_type": "term_and_renewal",
+          "attributes": {
+            "initial_term_months": 36,
+            "auto_renew": true,
+            "nonrenewal_notice_days": 60
+          },
+          "text": "The Initial Term is 36 months from the Effective Date. This Agreement then renews automatically for successive 12-month periods unless Customer gives written notice of non-renewal at least 60 days before the end of the then-current term."
+        },
+        {
+          "clause_id": "6.1",
+          "heading": "Termination for convenience",
+          "clause_type": "termination_for_convenience",
+          "attributes": {
+            "customer_right": true,
+            "notice_days": 90,
+            "fee": "none"
+          },
+          "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
+        },
+        {
+          "clause_id": "6.2",
+          "heading": "Termination for cause",
+          "clause_type": "termination_for_cause",
+          "attributes": {
+            "cure_period_days": 30
+          },
+          "text": "Either party may terminate this Agreement on written notice if the other party commits a material breach and does not cure it within 30 days after receiving written notice describing the breach."
+        },
+        {
+          "clause_id": "7",
+          "heading": "Confidentiality",
+          "clause_type": "confidentiality",
+          "attributes": {
+            "survival_years": 5
+          },
+          "text": "Each party will protect the other party's Confidential Information with at least reasonable care and will use it only to perform this Agreement. These obligations continue for 5 years after this Agreement ends."
+        },
+        {
+          "clause_id": "8.1",
+          "heading": "Data protection",
+          "clause_type": "data_protection",
+          "attributes": {
+            "breach_notice_hours": 72
+          },
+          "text": "Vendor will notify Customer of any Security Incident affecting Customer Data within 72 hours after Vendor becomes aware of it, and will give Customer the information it reasonably needs to meet its legal reporting duties."
+        },
+        {
+          "clause_id": "8.2",
+          "heading": "Security controls",
+          "clause_type": "security",
+          "attributes": {
+            "certification": "SOC 2 Type II"
+          },
+          "text": "Vendor will maintain an information security program covering the Services and will keep its controls certified under SOC 2 Type II. Vendor will provide the current audit report to Customer on request."
+        },
+        {
+          "clause_id": "9",
+          "heading": "Audit rights",
+          "clause_type": "audit_rights",
+          "attributes": {
+            "audit_right": true,
+            "audit_notice_days": 30
+          },
+          "text": "Customer may audit Vendor's compliance with this Agreement once in each contract year, on 30 days' written notice, during business hours."
+        },
+        {
+          "clause_id": "10",
+          "heading": "Intellectual property and data ownership",
+          "clause_type": "ip_ownership",
+          "attributes": {
+            "customer_owns_outputs": true
+          },
+          "text": "As between the parties, Customer owns Customer Data and all outputs generated for Customer by the Services. Vendor owns its platform and tools."
+        },
+        {
+          "clause_id": "11",
+          "heading": "Insurance",
+          "clause_type": "insurance",
+          "attributes": {
+            "cyber_insurance_usd": 2000000
+          },
+          "text": "During the Term and for two years after it ends, Vendor will maintain cyber liability insurance with limits of at least $2,000,000 per claim, and will provide a certificate of insurance on request."
+        },
+        {
+          "clause_id": "12.1",
+          "heading": "Limitation of liability",
+          "clause_type": "limitation_of_liability",
+          "attributes": {
+            "cap_months_fees": 12
+          },
+          "text": "Except as stated in Section 12.3, each party's total liability under this Agreement is limited to the fees paid or payable under this Agreement in the 12 months before the event giving rise to the claim."
+        },
+        {
+          "clause_id": "12.2",
+          "heading": "Vendor indemnity cap",
+          "clause_type": "indemnity_cap",
+          "attributes": {
+            "cap_pct_tcv": 15,
+            "cap_amount_usd": 1800000
+          },
+          "text": "Vendor's total liability for claims arising from a data breach of Customer Data is limited to 15% of the Total Contract Value, which is $1,800,000 on the current TCV."
+        },
+        {
+          "clause_id": "12.3",
+          "heading": "Liability carve-outs",
+          "clause_type": "liability_carve_outs",
+          "attributes": {
+            "confidentiality_carved_out": true,
+            "data_breach_carved_out": false
+          },
+          "text": "The limits in Sections 12.1 and 12.2 do not apply to breach of Section 7 (Confidentiality). Data breach claims remain subject to Section 12.2."
+        },
+        {
+          "clause_id": "13",
+          "heading": "Indemnification",
+          "clause_type": "indemnification",
+          "attributes": {
+            "ip_indemnity": true,
+            "data_indemnity": false
+          },
+          "text": "Vendor will indemnify Customer against third-party claims that the Services infringe a third party's intellectual property rights. Data breach claims are addressed in Section 12."
+        },
+        {
+          "clause_id": "14.1",
+          "heading": "Assignment",
+          "clause_type": "assignment",
+          "attributes": {
+            "vendor_assignment_requires_consent": true,
+            "affiliate_exception_on_notice": true,
+            "successor_exception": false
+          },
+          "text": "Vendor may not assign this Agreement without Customer's prior written consent, except that Vendor may assign to an Affiliate on written notice to Customer."
+        },
+        {
+          "clause_id": "14.2",
+          "heading": "Subcontracting",
+          "clause_type": "subcontracting",
+          "attributes": {
+            "subcontracting_consent_required": false,
+            "subcontracting_notice_days": 30,
+            "vendor_remains_liable": true
+          },
+          "text": "Vendor may subcontract any part of the Services to a third party on 30 days' prior written notice to Customer. Vendor remains responsible for the acts and omissions of its subcontractors."
+        },
+        {
+          "clause_id": "15",
+          "heading": "Force majeure",
+          "clause_type": "force_majeure",
+          "attributes": {},
+          "text": "Neither party is liable for delay or failure caused by events beyond its reasonable control, provided it gives prompt notice and uses reasonable efforts to resume performance. A failure by a subcontractor is not an event beyond control unless the subcontractor is itself affected by such an event."
+        },
+        {
+          "clause_id": "16",
+          "heading": "Notices",
+          "clause_type": "notices",
+          "attributes": {
+            "notice_method": "email"
+          },
+          "text": "Notices must be in writing and sent by email to the notice addresses in the Order Form. Notices of breach or termination must also be sent by courier to the signatory's address. A notice sent by email is effective on the next business day after it is sent."
+        },
+        {
+          "clause_id": "17",
+          "heading": "Governing law",
+          "clause_type": "governing_law",
+          "attributes": {
+            "jurisdiction": "New York"
+          },
+          "text": "This Agreement is governed by the laws of the State of New York, without regard to its conflict of laws rules."
+        },
+        {
+          "clause_id": "18",
+          "heading": "Dispute resolution",
+          "clause_type": "dispute_resolution",
+          "attributes": {
+            "forum": "courts of New York"
+          },
+          "text": "The parties will first refer any dispute to senior executives, who will meet within 30 days. Any dispute not resolved in that time is subject to the exclusive jurisdiction of the state and federal courts located in New York."
+        },
+        {
+          "clause_id": "19",
+          "heading": "General",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement may be amended only by a written instrument signed by both parties. A waiver is effective only if it is in writing. If any provision is unenforceable, the remaining provisions continue in effect."
+        },
+        {
+          "clause_id": "20",
+          "heading": "Entire agreement and order of precedence",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement, its Order Forms and its Schedules are the entire agreement between the parties on their subject matter. If they conflict, this Agreement prevails over the Order Forms unless an Order Form refers by number to the clause it overrides."
+        }
+      ]
+    },
+    {
+      "contract_id": "tidewater-vendor-services-agreement",
+      "version": "executed",
+      "clauses": [
+        {
+          "clause_id": "1",
+          "heading": "Definitions",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Customer Data means all data, including personal data, that Customer or its users submit to the Services. Confidential Information means non-public information disclosed by one party to the other that is marked as confidential or would reasonably be understood to be confidential. Security Incident means unauthorised access to, or loss, alteration or disclosure of, Customer Data. Services means the services described in the Order Forms. Total Contract Value means the fees payable over the Initial Term, which is $6,500,000."
+        },
+        {
+          "clause_id": "2",
+          "heading": "Services",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Vendor will provide the Services to Customer in accordance with this Agreement and each Order Form. Vendor will perform the Services in a professional and workmanlike manner, consistent with the service description in the Order Form."
+        },
+        {
+          "clause_id": "3.1",
+          "heading": "Availability",
+          "clause_type": "service_levels",
+          "attributes": {
+            "availability_pct": 99.9
+          },
+          "text": "Vendor will make the production Services available at least 99.9% of the time in each calendar month, excluding scheduled maintenance that Vendor notifies to Customer at least 48 hours in advance."
+        },
+        {
+          "clause_id": "3.2",
+          "heading": "Service credits",
+          "clause_type": "service_credits",
+          "attributes": {
+            "max_credit_pct_fees": 10
+          },
+          "text": "If availability in a calendar month falls below the commitment in Section 3.1, Vendor will credit Customer up to 10% of the monthly fees for that month. Service credits are Customer's sole and exclusive remedy for availability failures."
+        },
+        {
+          "clause_id": "4.1",
+          "heading": "Payment terms",
+          "clause_type": "payment_terms",
+          "attributes": {
+            "payment_days": 45
+          },
+          "text": "Customer will pay each undisputed invoice within 45 days after the invoice date. Customer may withhold amounts it disputes in good faith and will notify Vendor of the dispute."
+        },
+        {
+          "clause_id": "4.2",
+          "heading": "Price changes",
+          "clause_type": "price_changes",
+          "attributes": {
+            "annual_increase_pct_max": 5
+          },
+          "text": "Fees may increase once in each contract year by no more than 5%. Any other change to the fees requires Customer's written consent."
+        },
+        {
+          "clause_id": "5",
+          "heading": "Term and renewal",
+          "clause_type": "term_and_renewal",
+          "attributes": {
+            "initial_term_months": 36,
+            "auto_renew": true,
+            "nonrenewal_notice_days": 60
+          },
+          "text": "The Initial Term is 36 months from the Effective Date. This Agreement then renews automatically for successive 12-month periods unless Customer gives written notice of non-renewal at least 60 days before the end of the then-current term."
+        },
+        {
+          "clause_id": "6.1",
+          "heading": "Termination for convenience",
+          "clause_type": "termination_for_convenience",
+          "attributes": {
+            "customer_right": true,
+            "notice_days": 90,
+            "fee": "none"
+          },
+          "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
+        },
+        {
+          "clause_id": "6.2",
+          "heading": "Termination for cause",
+          "clause_type": "termination_for_cause",
+          "attributes": {
+            "cure_period_days": 30
+          },
+          "text": "Either party may terminate this Agreement on written notice if the other party commits a material breach and does not cure it within 30 days after receiving written notice describing the breach."
+        },
+        {
+          "clause_id": "7",
+          "heading": "Confidentiality",
+          "clause_type": "confidentiality",
+          "attributes": {
+            "survival_years": 5
+          },
+          "text": "Each party will protect the other party's Confidential Information with at least reasonable care and will use it only to perform this Agreement. These obligations continue for 5 years after this Agreement ends."
+        },
+        {
+          "clause_id": "8.1",
+          "heading": "Data protection",
+          "clause_type": "data_protection",
+          "attributes": {
+            "breach_notice_hours": 72
+          },
+          "text": "Vendor will notify Customer of any Security Incident affecting Customer Data within 72 hours after Vendor becomes aware of it, and will give Customer the information it reasonably needs to meet its legal reporting duties."
+        },
+        {
+          "clause_id": "8.2",
+          "heading": "Security controls",
+          "clause_type": "security",
+          "attributes": {
+            "certification": "SOC 2 Type II"
+          },
+          "text": "Vendor will maintain an information security program covering the Services and will keep its controls certified under SOC 2 Type II. Vendor will provide the current audit report to Customer on request."
+        },
+        {
+          "clause_id": "9",
+          "heading": "Audit rights",
+          "clause_type": "audit_rights",
+          "attributes": {
+            "audit_right": true,
+            "audit_notice_days": 30
+          },
+          "text": "Customer may audit Vendor's compliance with this Agreement once in each contract year, on 30 days' written notice, during business hours."
+        },
+        {
+          "clause_id": "10",
+          "heading": "Intellectual property and data ownership",
+          "clause_type": "ip_ownership",
+          "attributes": {
+            "customer_owns_outputs": true
+          },
+          "text": "As between the parties, Customer owns Customer Data and all outputs generated for Customer by the Services. Vendor owns its platform and tools."
+        },
+        {
+          "clause_id": "11",
+          "heading": "Insurance",
+          "clause_type": "insurance",
+          "attributes": {
+            "cyber_insurance_usd": 3000000
+          },
+          "text": "During the Term and for two years after it ends, Vendor will maintain cyber liability insurance with limits of at least $3,000,000 per claim, and will provide a certificate of insurance on request."
+        },
+        {
+          "clause_id": "12.1",
+          "heading": "Limitation of liability",
+          "clause_type": "limitation_of_liability",
+          "attributes": {
+            "cap_months_fees": 12
+          },
+          "text": "Except as stated in Section 12.3, each party's total liability under this Agreement is limited to the fees paid or payable under this Agreement in the 12 months before the event giving rise to the claim."
+        },
+        {
+          "clause_id": "12.2",
+          "heading": "Vendor indemnity cap",
+          "clause_type": "indemnity_cap",
+          "attributes": {
+            "cap_pct_tcv": 12,
+            "cap_amount_usd": 780000
+          },
+          "text": "Vendor's total liability for claims arising from a data breach of Customer Data is limited to 12% of the Total Contract Value, which is $780,000 on the current TCV."
+        },
+        {
+          "clause_id": "12.3",
+          "heading": "Liability carve-outs",
+          "clause_type": "liability_carve_outs",
+          "attributes": {
+            "confidentiality_carved_out": true,
+            "data_breach_carved_out": false
+          },
+          "text": "The limits in Sections 12.1 and 12.2 do not apply to breach of Section 7 (Confidentiality). Data breach claims remain subject to Section 12.2."
+        },
+        {
+          "clause_id": "13",
+          "heading": "Indemnification",
+          "clause_type": "indemnification",
+          "attributes": {
+            "ip_indemnity": true,
+            "data_indemnity": false
+          },
+          "text": "Vendor will indemnify Customer against third-party claims that the Services infringe a third party's intellectual property rights. Data breach claims are addressed in Section 12."
+        },
+        {
+          "clause_id": "14.1",
+          "heading": "Assignment",
+          "clause_type": "assignment",
+          "attributes": {
+            "vendor_assignment_requires_consent": true,
+            "affiliate_exception_on_notice": true,
+            "successor_exception": false
+          },
+          "text": "Vendor may not assign this Agreement without Customer's prior written consent, except that Vendor may assign to an Affiliate on written notice to Customer."
+        },
+        {
+          "clause_id": "14.2",
+          "heading": "Subcontracting",
+          "clause_type": "subcontracting",
+          "attributes": {
+            "subcontracting_consent_required": false,
+            "subcontracting_notice_days": 30,
+            "vendor_remains_liable": true
+          },
+          "text": "Vendor may subcontract any part of the Services to a third party on 30 days' prior written notice to Customer. Vendor remains responsible for the acts and omissions of its subcontractors."
+        },
+        {
+          "clause_id": "15",
+          "heading": "Force majeure",
+          "clause_type": "force_majeure",
+          "attributes": {},
+          "text": "Neither party is liable for delay or failure caused by events beyond its reasonable control, provided it gives prompt notice and uses reasonable efforts to resume performance. A failure by a subcontractor is not an event beyond control unless the subcontractor is itself affected by such an event."
+        },
+        {
+          "clause_id": "16",
+          "heading": "Notices",
+          "clause_type": "notices",
+          "attributes": {
+            "notice_method": "email"
+          },
+          "text": "Notices must be in writing and sent by email to the notice addresses in the Order Form. Notices of breach or termination must also be sent by courier to the signatory's address. A notice sent by email is effective on the next business day after it is sent."
+        },
+        {
+          "clause_id": "17",
+          "heading": "Governing law",
+          "clause_type": "governing_law",
+          "attributes": {
+            "jurisdiction": "New York"
+          },
+          "text": "This Agreement is governed by the laws of the State of New York, without regard to its conflict of laws rules."
+        },
+        {
+          "clause_id": "18",
+          "heading": "Dispute resolution",
+          "clause_type": "dispute_resolution",
+          "attributes": {
+            "forum": "courts of New York"
+          },
+          "text": "The parties will first refer any dispute to senior executives, who will meet within 30 days. Any dispute not resolved in that time is subject to the exclusive jurisdiction of the state and federal courts located in New York."
+        },
+        {
+          "clause_id": "19",
+          "heading": "General",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement may be amended only by a written instrument signed by both parties. A waiver is effective only if it is in writing. If any provision is unenforceable, the remaining provisions continue in effect."
+        },
+        {
+          "clause_id": "20",
+          "heading": "Entire agreement and order of precedence",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement, its Order Forms and its Schedules are the entire agreement between the parties on their subject matter. If they conflict, this Agreement prevails over the Order Forms unless an Order Form refers by number to the clause it overrides."
+        }
+      ]
+    },
+    {
+      "contract_id": "cobalt-data-services-agreement",
+      "version": "executed",
+      "clauses": [
+        {
+          "clause_id": "1",
+          "heading": "Definitions",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Customer Data means all data, including personal data, that Customer or its users submit to the Services. Confidential Information means non-public information disclosed by one party to the other that is marked as confidential or would reasonably be understood to be confidential. Security Incident means unauthorised access to, or loss, alteration or disclosure of, Customer Data. Services means the services described in the Order Forms. Total Contract Value means the fees payable over the Initial Term, which is $4,200,000."
+        },
+        {
+          "clause_id": "2",
+          "heading": "Services",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Vendor will provide the Services to Customer in accordance with this Agreement and each Order Form. Vendor will perform the Services in a professional and workmanlike manner, consistent with the service description in the Order Form."
+        },
+        {
+          "clause_id": "3.1",
+          "heading": "Availability",
+          "clause_type": "service_levels",
+          "attributes": {
+            "availability_pct": 99.95
+          },
+          "text": "Vendor will make the production Services available at least 99.95% of the time in each calendar month, excluding scheduled maintenance that Vendor notifies to Customer at least 48 hours in advance."
+        },
+        {
+          "clause_id": "3.2",
+          "heading": "Service credits",
+          "clause_type": "service_credits",
+          "attributes": {
+            "max_credit_pct_fees": 15
+          },
+          "text": "If availability in a calendar month falls below the commitment in Section 3.1, Vendor will credit Customer up to 15% of the monthly fees for that month. Service credits are Customer's sole and exclusive remedy for availability failures."
+        },
+        {
+          "clause_id": "4.1",
+          "heading": "Payment terms",
+          "clause_type": "payment_terms",
+          "attributes": {
+            "payment_days": 45
+          },
+          "text": "Customer will pay each undisputed invoice within 45 days after the invoice date. Customer may withhold amounts it disputes in good faith and will notify Vendor of the dispute."
+        },
+        {
+          "clause_id": "4.2",
+          "heading": "Price changes",
+          "clause_type": "price_changes",
+          "attributes": {
+            "annual_increase_pct_max": 3
+          },
+          "text": "Fees may increase once in each contract year by no more than 3%. Any other change to the fees requires Customer's written consent."
+        },
+        {
+          "clause_id": "5",
+          "heading": "Term and renewal",
+          "clause_type": "term_and_renewal",
+          "attributes": {
+            "initial_term_months": 36,
+            "auto_renew": false,
+            "nonrenewal_notice_days": null
+          },
+          "text": "The Initial Term is 36 months from the Effective Date. This Agreement does not renew automatically and ends at the end of the Initial Term unless the parties sign a written renewal."
+        },
+        {
+          "clause_id": "6.1",
+          "heading": "Termination for convenience",
+          "clause_type": "termination_for_convenience",
+          "attributes": {
+            "customer_right": true,
+            "notice_days": 90,
+            "fee": "none"
+          },
+          "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
+        },
+        {
+          "clause_id": "6.2",
+          "heading": "Termination for cause",
+          "clause_type": "termination_for_cause",
+          "attributes": {
+            "cure_period_days": 15
+          },
+          "text": "Either party may terminate this Agreement on written notice if the other party commits a material breach and does not cure it within 15 days after receiving written notice describing the breach."
+        },
+        {
+          "clause_id": "7",
+          "heading": "Confidentiality",
+          "clause_type": "confidentiality",
+          "attributes": {
+            "survival_years": 5
+          },
+          "text": "Each party will protect the other party's Confidential Information with at least reasonable care and will use it only to perform this Agreement. These obligations continue for 5 years after this Agreement ends."
+        },
+        {
+          "clause_id": "8.1",
+          "heading": "Data protection",
+          "clause_type": "data_protection",
+          "attributes": {
+            "breach_notice_hours": 24
+          },
+          "text": "Vendor will notify Customer of any Security Incident affecting Customer Data within 24 hours after Vendor becomes aware of it, and will give Customer the information it reasonably needs to meet its legal reporting duties."
+        },
+        {
+          "clause_id": "8.2",
+          "heading": "Security controls",
+          "clause_type": "security",
+          "attributes": {
+            "certification": "SOC 2 Type II and ISO/IEC 27001"
+          },
+          "text": "Vendor will maintain an information security program covering the Services and will keep its controls certified under SOC 2 Type II and ISO/IEC 27001. Vendor will provide the current audit report to Customer on request."
+        },
+        {
+          "clause_id": "9",
+          "heading": "Audit rights",
+          "clause_type": "audit_rights",
+          "attributes": {
+            "audit_right": true,
+            "audit_notice_days": 30
+          },
+          "text": "Customer may audit Vendor's compliance with this Agreement once in each contract year, on 30 days' written notice, during business hours."
+        },
+        {
+          "clause_id": "10",
+          "heading": "Intellectual property and data ownership",
+          "clause_type": "ip_ownership",
+          "attributes": {
+            "customer_owns_outputs": true
+          },
+          "text": "As between the parties, Customer owns Customer Data and all outputs generated for Customer by the Services. Vendor owns its platform and tools."
+        },
+        {
+          "clause_id": "11",
+          "heading": "Insurance",
+          "clause_type": "insurance",
+          "attributes": {
+            "cyber_insurance_usd": 5000000
+          },
+          "text": "During the Term and for two years after it ends, Vendor will maintain cyber liability insurance with limits of at least $5,000,000 per claim, and will provide a certificate of insurance on request."
+        },
+        {
+          "clause_id": "12.1",
+          "heading": "Limitation of liability",
+          "clause_type": "limitation_of_liability",
+          "attributes": {
+            "cap_months_fees": 24
+          },
+          "text": "Except as stated in Section 12.3, each party's total liability under this Agreement is limited to the fees paid or payable under this Agreement in the 24 months before the event giving rise to the claim."
+        },
+        {
+          "clause_id": "12.2",
+          "heading": "Vendor indemnity cap",
+          "clause_type": "indemnity_cap",
+          "attributes": {
+            "cap_pct_tcv": 20,
+            "cap_amount_usd": 840000
+          },
+          "text": "Vendor's total liability for claims arising from a data breach of Customer Data is limited to 20% of the Total Contract Value, which is $840,000 on the current TCV."
+        },
+        {
+          "clause_id": "12.3",
+          "heading": "Liability carve-outs",
+          "clause_type": "liability_carve_outs",
+          "attributes": {
+            "confidentiality_carved_out": true,
+            "data_breach_carved_out": true
+          },
+          "text": "The limits in Sections 12.1 and 12.2 do not apply to breach of Section 7 (Confidentiality) or to data breach claims."
+        },
+        {
+          "clause_id": "13",
+          "heading": "Indemnification",
+          "clause_type": "indemnification",
+          "attributes": {
+            "ip_indemnity": true,
+            "data_indemnity": true
+          },
+          "text": "Vendor will indemnify Customer against third-party claims that the Services infringe a third party's intellectual property rights. Vendor will also indemnify Customer against third-party claims arising from a data breach caused by Vendor. "
+        },
+        {
+          "clause_id": "14.1",
+          "heading": "Assignment",
+          "clause_type": "assignment",
+          "attributes": {
+            "vendor_assignment_requires_consent": true,
+            "affiliate_exception_on_notice": false,
+            "successor_exception": false
+          },
+          "text": "Vendor may not assign this Agreement without Customer's prior written consent."
+        },
+        {
+          "clause_id": "14.2",
+          "heading": "Subcontracting",
+          "clause_type": "subcontracting",
+          "attributes": {
+            "subcontracting_consent_required": true,
+            "subcontracting_notice_days": null,
+            "vendor_remains_liable": true
+          },
+          "text": "Vendor may not subcontract any material part of the Services without Customer's prior written consent."
+        },
+        {
+          "clause_id": "15",
+          "heading": "Force majeure",
+          "clause_type": "force_majeure",
+          "attributes": {},
+          "text": "Neither party is liable for delay or failure caused by events beyond its reasonable control, provided it gives prompt notice and uses reasonable efforts to resume performance. A failure by a subcontractor is not an event beyond control unless the subcontractor is itself affected by such an event."
+        },
+        {
+          "clause_id": "16",
+          "heading": "Notices",
+          "clause_type": "notices",
+          "attributes": {
+            "notice_method": "email"
+          },
+          "text": "Notices must be in writing and sent by email to the notice addresses in the Order Form. Notices of breach or termination must also be sent by courier to the signatory's address. A notice sent by email is effective on the next business day after it is sent."
+        },
+        {
+          "clause_id": "17",
+          "heading": "Governing law",
+          "clause_type": "governing_law",
+          "attributes": {
+            "jurisdiction": "New York"
+          },
+          "text": "This Agreement is governed by the laws of the State of New York, without regard to its conflict of laws rules."
+        },
+        {
+          "clause_id": "18",
+          "heading": "Dispute resolution",
+          "clause_type": "dispute_resolution",
+          "attributes": {
+            "forum": "courts of New York"
+          },
+          "text": "The parties will first refer any dispute to senior executives, who will meet within 30 days. Any dispute not resolved in that time is subject to the exclusive jurisdiction of the state and federal courts located in New York."
+        },
+        {
+          "clause_id": "19",
+          "heading": "General",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement may be amended only by a written instrument signed by both parties. A waiver is effective only if it is in writing. If any provision is unenforceable, the remaining provisions continue in effect."
+        },
+        {
+          "clause_id": "20",
+          "heading": "Entire agreement and order of precedence",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement, its Order Forms and its Schedules are the entire agreement between the parties on their subject matter. If they conflict, this Agreement prevails over the Order Forms unless an Order Form refers by number to the clause it overrides."
+        }
+      ]
+    },
+    {
+      "contract_id": "alder-vendor-services-agreement",
+      "version": "v1",
+      "clauses": [
+        {
+          "clause_id": "1",
+          "heading": "Definitions",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Customer Data means all data, including personal data, that Customer or its users submit to the Services. Confidential Information means non-public information disclosed by one party to the other that is marked as confidential or would reasonably be understood to be confidential. Security Incident means unauthorised access to, or loss, alteration or disclosure of, Customer Data. Services means the services described in the Order Forms. Total Contract Value means the fees payable over the Initial Term, which is $2,400,000."
+        },
+        {
+          "clause_id": "2",
+          "heading": "Services",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "Vendor will provide the Services to Customer in accordance with this Agreement and each Order Form. Vendor will perform the Services in a professional and workmanlike manner, consistent with the service description in the Order Form."
+        },
+        {
+          "clause_id": "3.1",
+          "heading": "Availability",
+          "clause_type": "service_levels",
+          "attributes": {
+            "availability_pct": 99.9
+          },
+          "text": "Vendor will make the production Services available at least 99.9% of the time in each calendar month, excluding scheduled maintenance that Vendor notifies to Customer at least 48 hours in advance."
+        },
+        {
+          "clause_id": "3.2",
+          "heading": "Service credits",
+          "clause_type": "service_credits",
+          "attributes": {
+            "max_credit_pct_fees": 10
+          },
+          "text": "If availability in a calendar month falls below the commitment in Section 3.1, Vendor will credit Customer up to 10% of the monthly fees for that month. Service credits are Customer's sole and exclusive remedy for availability failures."
+        },
+        {
+          "clause_id": "4.1",
+          "heading": "Payment terms",
+          "clause_type": "payment_terms",
+          "attributes": {
+            "payment_days": 30
+          },
+          "text": "Customer will pay each undisputed invoice within 30 days after the invoice date. Customer may withhold amounts it disputes in good faith and will notify Vendor of the dispute."
+        },
+        {
+          "clause_id": "4.2",
+          "heading": "Price changes",
+          "clause_type": "price_changes",
+          "attributes": {
+            "annual_increase_pct_max": 10
+          },
+          "text": "Fees may increase once in each contract year by no more than 10%. Any other change to the fees requires Customer's written consent."
+        },
+        {
+          "clause_id": "5",
+          "heading": "Term and renewal",
+          "clause_type": "term_and_renewal",
+          "attributes": {
+            "initial_term_months": 36,
+            "auto_renew": true,
+            "nonrenewal_notice_days": 120
+          },
+          "text": "The Initial Term is 36 months from the Effective Date. This Agreement then renews automatically for successive 12-month periods unless Customer gives written notice of non-renewal at least 120 days before the end of the then-current term."
+        },
+        {
+          "clause_id": "6.1",
+          "heading": "Termination for convenience",
+          "clause_type": "termination_for_convenience",
+          "attributes": {
+            "customer_right": true,
+            "notice_days": 90,
+            "fee": "none"
+          },
+          "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
+        },
+        {
+          "clause_id": "6.2",
+          "heading": "Termination for cause",
+          "clause_type": "termination_for_cause",
+          "attributes": {
+            "cure_period_days": 30
+          },
+          "text": "Either party may terminate this Agreement on written notice if the other party commits a material breach and does not cure it within 30 days after receiving written notice describing the breach."
+        },
+        {
+          "clause_id": "7",
+          "heading": "Confidentiality",
+          "clause_type": "confidentiality",
+          "attributes": {
+            "survival_years": 5
+          },
+          "text": "Each party will protect the other party's Confidential Information with at least reasonable care and will use it only to perform this Agreement. These obligations continue for 5 years after this Agreement ends."
+        },
+        {
+          "clause_id": "8.1",
+          "heading": "Data protection",
+          "clause_type": "data_protection",
+          "attributes": {
+            "breach_notice_hours": 720
+          },
+          "text": "Vendor will notify Customer of any Security Incident affecting Customer Data within 30 days after discovery, and will give Customer the information it reasonably needs to meet its legal reporting duties."
+        },
+        {
+          "clause_id": "8.2",
+          "heading": "Security controls",
+          "clause_type": "security",
+          "attributes": {
+            "certification": "SOC 2 Type II"
+          },
+          "text": "Vendor will maintain an information security program covering the Services and will keep its controls certified under SOC 2 Type II. Vendor will provide the current audit report to Customer on request."
+        },
+        {
+          "clause_id": "9",
+          "heading": "Audit rights",
+          "clause_type": "audit_rights",
+          "attributes": {
+            "audit_right": false,
+            "audit_notice_days": null
+          },
+          "text": "Vendor will not permit audits of its facilities, systems or records by Customer. On request, Vendor will provide a summary of its most recent third-party audit report."
+        },
+        {
+          "clause_id": "10",
+          "heading": "Intellectual property and data ownership",
+          "clause_type": "ip_ownership",
+          "attributes": {
+            "customer_owns_outputs": true
+          },
+          "text": "As between the parties, Customer owns Customer Data and all outputs generated for Customer by the Services. Vendor owns its platform and tools."
+        },
+        {
+          "clause_id": "11",
+          "heading": "Insurance",
+          "clause_type": "insurance",
+          "attributes": {
+            "cyber_insurance_usd": 5000000
+          },
+          "text": "During the Term and for two years after it ends, Vendor will maintain cyber liability insurance with limits of at least $5,000,000 per claim, and will provide a certificate of insurance on request."
+        },
+        {
+          "clause_id": "12.1",
+          "heading": "Limitation of liability",
+          "clause_type": "limitation_of_liability",
+          "attributes": {
+            "cap_months_fees": 3
+          },
+          "text": "Except as stated in Section 12.3, each party's total liability under this Agreement is limited to the fees paid or payable under this Agreement in the 3 months before the event giving rise to the claim."
+        },
+        {
+          "clause_id": "12.2",
+          "heading": "Vendor indemnity cap",
+          "clause_type": "indemnity_cap",
+          "attributes": {
+            "cap_pct_tcv": 8,
+            "cap_amount_usd": 192000
+          },
+          "text": "Vendor's total liability for claims arising from a data breach of Customer Data is limited to 8% of the Total Contract Value, which is $192,000 on the current TCV."
+        },
+        {
+          "clause_id": "12.3",
+          "heading": "Liability carve-outs",
+          "clause_type": "liability_carve_outs",
+          "attributes": {
+            "confidentiality_carved_out": false,
+            "data_breach_carved_out": false
+          },
+          "text": "The limits in Sections 12.1 and 12.2 apply to all claims, including claims for breach of Section 7 (Confidentiality) and Section 8 (Data protection and security)."
+        },
+        {
+          "clause_id": "13",
+          "heading": "Indemnification",
+          "clause_type": "indemnification",
+          "attributes": {
+            "ip_indemnity": true,
+            "data_indemnity": false
+          },
+          "text": "Vendor will indemnify Customer against third-party claims that the Services infringe a third party's intellectual property rights. Data breach claims are addressed in Section 12."
+        },
+        {
+          "clause_id": "14.1",
+          "heading": "Assignment",
+          "clause_type": "assignment",
+          "attributes": {
+            "vendor_assignment_requires_consent": true,
+            "affiliate_exception_on_notice": true,
+            "successor_exception": true
+          },
+          "text": "Vendor may not assign this Agreement without Customer's prior written consent, except that Vendor may assign to an Affiliate or a successor to all or substantially all of its business on written notice to Customer."
+        },
+        {
+          "clause_id": "14.2",
+          "heading": "Subcontracting",
+          "clause_type": "subcontracting",
+          "attributes": {
+            "subcontracting_consent_required": false,
+            "subcontracting_notice_days": null,
+            "vendor_remains_liable": true
+          },
+          "text": "Vendor may subcontract any part of the Services to any third party without notice to, or consent from, Customer. Vendor remains responsible for its subcontractors."
+        },
+        {
+          "clause_id": "15",
+          "heading": "Force majeure",
+          "clause_type": "force_majeure",
+          "attributes": {},
+          "text": "Neither party is liable for delay or failure caused by events beyond its reasonable control, provided it gives prompt notice and uses reasonable efforts to resume performance. A failure by a subcontractor is not an event beyond control unless the subcontractor is itself affected by such an event."
+        },
+        {
+          "clause_id": "16",
+          "heading": "Notices",
+          "clause_type": "notices",
+          "attributes": {
+            "notice_method": "email"
+          },
+          "text": "Notices must be in writing and sent by email to the notice addresses in the Order Form. Notices of breach or termination must also be sent by courier to the signatory's address. A notice sent by email is effective on the next business day after it is sent."
+        },
+        {
+          "clause_id": "17",
+          "heading": "Governing law",
+          "clause_type": "governing_law",
+          "attributes": {
+            "jurisdiction": "Nevada"
+          },
+          "text": "This Agreement is governed by the laws of the State of Nevada, without regard to its conflict of laws rules."
+        },
+        {
+          "clause_id": "18",
+          "heading": "Dispute resolution",
+          "clause_type": "dispute_resolution",
+          "attributes": {
+            "forum": "courts of Nevada"
+          },
+          "text": "The parties will first refer any dispute to senior executives, who will meet within 30 days. Any dispute not resolved in that time is subject to the exclusive jurisdiction of the state and federal courts located in Nevada."
+        },
+        {
+          "clause_id": "19",
+          "heading": "General",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement may be amended only by a written instrument signed by both parties. A waiver is effective only if it is in writing. If any provision is unenforceable, the remaining provisions continue in effect."
+        },
+        {
+          "clause_id": "20",
+          "heading": "Entire agreement and order of precedence",
+          "clause_type": "other",
+          "attributes": {},
+          "text": "This Agreement, its Order Forms and its Schedules are the entire agreement between the parties on their subject matter. If they conflict, this Agreement prevails over the Order Forms unless an Order Form refers by number to the clause it overrides."
+        }
+      ]
+    }
+  ]
+}
