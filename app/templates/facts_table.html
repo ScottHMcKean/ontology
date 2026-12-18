@@ -1,0 +1,3 @@
+<table><tr><th>attribute</th><th>value</th><th>status</th><th>true from</th><th>true to</th><th>learned</th><th>source</th></tr>
+{% for f in (rows if rows is defined else facts) %}<tr><td>{{ f.attribute }}</td><td><b>{{ f.value }}</b></td><td>{{ f.status }}</td><td>{{ f.valid_from }}</td><td>{{ f.valid_to or "" }}</td><td>{{ (f.learned_at or "")[:10] }}</td><td class="meta">{{ f.source_path }}</td></tr>{% endfor %}
+</table>

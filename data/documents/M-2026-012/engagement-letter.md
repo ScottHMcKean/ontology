@@ -1,0 +1,5 @@
+# Engagement letter
+
+Example Law LLP is engaged by Mosaic Retail (Specialty retail) for: Mosaic Retail note issuance.
+
+Lead partner: Theo Adeyemi. Fee basis: hourly with monthly cap. Opened 2026-11-04.

@@ -1,0 +1,204 @@
+{
+  "domains": [
+    {
+      "tag": "Firm",
+      "subtitle": "Example Law LLP",
+      "description": "Root domain for Example Law LLP (synthetic firm)."
+    },
+    {
+      "tag": "Firm/Corporate",
+      "subtitle": "Corporate & Commercial",
+      "description": "Corporate & Commercial practice group."
+    },
+    {
+      "tag": "Firm/Finance",
+      "subtitle": "Banking & Finance",
+      "description": "Banking & Finance practice group."
+    },
+    {
+      "tag": "Firm/Litigation",
+      "subtitle": "Litigation & Disputes",
+      "description": "Litigation & Disputes practice group."
+    },
+    {
+      "tag": "Firm/Corporate/Kestrel-Logistics",
+      "subtitle": "Kestrel Logistics",
+      "description": "Client: Kestrel Logistics (Freight and logistics)."
+    },
+    {
+      "tag": "Firm/Corporate/Kestrel-Logistics/M-2026-001",
+      "subtitle": "Kestrel Logistics cloud MSA with Orbis Cloud",
+      "description": "Matter M-2026-001 opened 2026-02-16. Lead: Priya Raman."
+    },
+    {
+      "tag": "Firm/Corporate/Kestrel-Logistics/M-2026-002",
+      "subtitle": "Kestrel Logistics master services agreement",
+      "description": "Matter M-2026-002 opened 2026-07-09. Lead: Priya Raman."
+    },
+    {
+      "tag": "Firm/Corporate/Kestrel-Logistics/M-2026-003",
+      "subtitle": "Kestrel Logistics master services agreement",
+      "description": "Matter M-2026-003 opened 2026-04-23. Lead: Daniel Okafor."
+    },
+    {
+      "tag": "Firm/Corporate/Kestrel-Logistics/M-2026-004",
+      "subtitle": "Kestrel Logistics share purchase",
+      "description": "Matter M-2026-004 opened 2026-08-06. Lead: Daniel Okafor."
+    },
+    {
+      "tag": "Firm/Corporate/Tidewater-Foods",
+      "subtitle": "Tidewater Foods",
+      "description": "Client: Tidewater Foods (Food distribution)."
+    },
+    {
+      "tag": "Firm/Corporate/Tidewater-Foods/M-2026-005",
+      "subtitle": "Tidewater Foods joint venture",
+      "description": "Matter M-2026-005 opened 2026-03-30. Lead: Owen Lindqvist."
+    },
+    {
+      "tag": "Firm/Litigation/Tidewater-Foods",
+      "subtitle": "Tidewater Foods",
+      "description": "Client: Tidewater Foods (Food distribution)."
+    },
+    {
+      "tag": "Firm/Litigation/Tidewater-Foods/M-2026-006",
+      "subtitle": "Tidewater Foods arbitration",
+      "description": "Matter M-2026-006 opened 2026-06-22. Lead: Zara Sandhu."
+    },
+    {
+      "tag": "Firm/Corporate/Alder-Health",
+      "subtitle": "Alder Health",
+      "description": "Client: Alder Health (Hospital network)."
+    },
+    {
+      "tag": "Firm/Corporate/Alder-Health/M-2026-007",
+      "subtitle": "Alder Health joint venture",
+      "description": "Matter M-2026-007 opened 2026-05-20. Lead: Owen Lindqvist."
+    },
+    {
+      "tag": "Firm/Corporate/Alder-Health/M-2026-008",
+      "subtitle": "Alder Health share purchase",
+      "description": "Matter M-2026-008 opened 2026-05-07. Lead: Owen Lindqvist."
+    },
+    {
+      "tag": "Firm/Finance/Pinecrest-Energy",
+      "subtitle": "Pinecrest Energy",
+      "description": "Client: Pinecrest Energy (Renewable energy)."
+    },
+    {
+      "tag": "Firm/Finance/Pinecrest-Energy/M-2026-009",
+      "subtitle": "Pinecrest Energy security package",
+      "description": "Matter M-2026-009 opened 2026-11-08. Lead: Leila Nguyen."
+    },
+    {
+      "tag": "Firm/Finance/Pinecrest-Energy/M-2026-010",
+      "subtitle": "Pinecrest Energy security package",
+      "description": "Matter M-2026-010 opened 2026-02-20. Lead: Leila Nguyen."
+    },
+    {
+      "tag": "Firm/Finance/Pinecrest-Energy/M-2026-011",
+      "subtitle": "Pinecrest Energy project financing",
+      "description": "Matter M-2026-011 opened 2026-07-17. Lead: Theo Okafor."
+    },
+    {
+      "tag": "Firm/Finance/Mosaic-Retail",
+      "subtitle": "Mosaic Retail",
+      "description": "Client: Mosaic Retail (Specialty retail)."
+    },
+    {
+      "tag": "Firm/Finance/Mosaic-Retail/M-2026-012",
+      "subtitle": "Mosaic Retail note issuance",
+      "description": "Matter M-2026-012 opened 2026-11-04. Lead: Theo Adeyemi."
+    },
+    {
+      "tag": "Firm/Finance/Mosaic-Retail/M-2026-013",
+      "subtitle": "Mosaic Retail project financing",
+      "description": "Matter M-2026-013 opened 2026-04-30. Lead: Leila Nguyen."
+    },
+    {
+      "tag": "Firm/Finance/Mosaic-Retail/M-2026-014",
+      "subtitle": "Mosaic Retail credit facility",
+      "description": "Matter M-2026-014 opened 2026-10-06. Lead: Theo Adeyemi."
+    },
+    {
+      "tag": "Firm/Finance/Ironbridge-Capital",
+      "subtitle": "Ironbridge Capital",
+      "description": "Client: Ironbridge Capital (Private equity)."
+    },
+    {
+      "tag": "Firm/Finance/Ironbridge-Capital/M-2026-015",
+      "subtitle": "Ironbridge Capital security package",
+      "description": "Matter M-2026-015 opened 2026-09-27. Lead: Theo Adeyemi."
+    },
+    {
+      "tag": "Firm/Finance/Ironbridge-Capital/M-2026-016",
+      "subtitle": "Ironbridge Capital note issuance",
+      "description": "Matter M-2026-016 opened 2026-05-26. Lead: Theo Adeyemi."
+    },
+    {
+      "tag": "Firm/Corporate/Orbis-Cloud",
+      "subtitle": "Orbis Cloud",
+      "description": "Client: Orbis Cloud (Cloud software vendor)."
+    },
+    {
+      "tag": "Firm/Corporate/Orbis-Cloud/M-2026-017",
+      "subtitle": "Orbis Cloud joint venture",
+      "description": "Matter M-2026-017 opened 2026-03-03. Lead: Owen Lindqvist."
+    },
+    {
+      "tag": "Firm/Corporate/Orbis-Cloud/M-2026-018",
+      "subtitle": "Orbis Cloud distribution agreement",
+      "description": "Matter M-2026-018 opened 2026-06-15. Lead: Owen Lindqvist."
+    },
+    {
+      "tag": "Firm/Corporate/Orbis-Cloud/M-2026-019",
+      "subtitle": "Orbis Cloud share purchase",
+      "description": "Matter M-2026-019 opened 2026-01-27. Lead: Daniel Okafor."
+    },
+    {
+      "tag": "Firm/Litigation/Redwater-Mining",
+      "subtitle": "Redwater Mining",
+      "description": "Client: Redwater Mining (Mining)."
+    },
+    {
+      "tag": "Firm/Litigation/Redwater-Mining/M-2026-020",
+      "subtitle": "Redwater Mining commercial dispute",
+      "description": "Matter M-2026-020 opened 2026-04-18. Lead: Priya Whitlock."
+    },
+    {
+      "tag": "Firm/Litigation/Redwater-Mining/M-2026-021",
+      "subtitle": "Redwater Mining class action defence",
+      "description": "Matter M-2026-021 opened 2026-08-07. Lead: Samir Nguyen."
+    },
+    {
+      "tag": "Firm/Litigation/Lumen-Telecom",
+      "subtitle": "Lumen Telecom",
+      "description": "Client: Lumen Telecom (Telecommunications)."
+    },
+    {
+      "tag": "Firm/Litigation/Lumen-Telecom/M-2026-022",
+      "subtitle": "Lumen Telecom arbitration",
+      "description": "Matter M-2026-022 opened 2026-06-27. Lead: Zara Sandhu."
+    },
+    {
+      "tag": "Firm/Litigation/Lumen-Telecom/M-2026-023",
+      "subtitle": "Lumen Telecom regulatory inquiry",
+      "description": "Matter M-2026-023 opened 2026-09-22. Lead: Zara Sandhu."
+    },
+    {
+      "tag": "Firm/Corporate/Cobalt-Mobility",
+      "subtitle": "Cobalt Mobility",
+      "description": "Client: Cobalt Mobility (Electric vehicles)."
+    },
+    {
+      "tag": "Firm/Corporate/Cobalt-Mobility/M-2026-024",
+      "subtitle": "Cobalt Mobility distribution agreement",
+      "description": "Matter M-2026-024 opened 2026-06-19. Lead: Owen Lindqvist."
+    },
+    {
+      "tag": "Firm/Corporate/Cobalt-Mobility/M-2026-025",
+      "subtitle": "Cobalt Mobility share purchase",
+      "description": "Matter M-2026-025 opened 2026-06-11. Lead: Priya Raman."
+    }
+  ]
+}

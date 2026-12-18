@@ -1,0 +1,9 @@
+[project]
+name = "legal-ontology"
+version = "0.1.0"
+description = "Synthetic law firm for testing Unity Ontology"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+deploy = ["databricks-sdk"]

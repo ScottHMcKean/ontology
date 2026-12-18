@@ -1,0 +1,19 @@
+{"kind": "CLASS", "id": "Client", "label": "Client", "definition": "An organization the firm represents on one or more matters.", "synonyms": ["Customer"], "parent": null}
+{"kind": "CLASS", "id": "Client instruction", "label": "Client instruction", "definition": "A decision made by the client and communicated to the firm, which overrides the firm playbook.", "synonyms": [], "parent": "Decision"}
+{"kind": "CLASS", "id": "Decision", "label": "Decision", "definition": "A position the firm or client took on a term, with the reason and the evidence for it.", "synonyms": [], "parent": null}
+{"kind": "CLASS", "id": "Ethical wall", "label": "Ethical wall", "definition": "A screen that blocks staff on one matter from information on an adverse matter.", "synonyms": ["Information barrier"], "parent": null}
+{"kind": "CLASS", "id": "Lawyer", "label": "Lawyer", "definition": "A partner, associate or paralegal who works on matters.", "synonyms": ["Timekeeper"], "parent": null}
+{"kind": "CLASS", "id": "Matter", "label": "Matter", "definition": "One piece of legal work for one client, identified by a matter number such as M-2026-001.", "synonyms": ["Engagement", "File"], "parent": null}
+{"kind": "CLASS", "id": "Playbook position", "label": "Playbook position", "definition": "The firm's default negotiating position on a clause, used unless a client instruction overrides it.", "synonyms": [], "parent": null}
+{"kind": "CLASS", "id": "Practice group", "label": "Practice group", "definition": "A department of the firm that owns matters, such as Corporate or Litigation.", "synonyms": [], "parent": null}
+{"kind": "CLASS", "id": "Source document", "label": "Source document", "definition": "An email, chat thread, draft, amendment or memo on a matter.", "synonyms": ["Evidence"], "parent": null}
+{"kind": "PROPERTY", "id": "Cap percent", "label": "Cap percent", "definition": "The agreed cap as a percentage of total contract value.", "origin": "Decision", "destination": "decimal", "cardinality": "MANY_TO_MANY"}
+{"kind": "PROPERTY", "id": "Effective date", "label": "Effective date", "definition": "The date the decision became binding. Earlier drafts with other values are superseded.", "origin": "Decision", "destination": "date", "cardinality": "MANY_TO_MANY"}
+{"kind": "PROPERTY", "id": "Matter number", "label": "Matter number", "definition": "The firm's identifier for a matter, such as M-2026-001.", "origin": "Matter", "destination": "string", "cardinality": "MANY_TO_MANY"}
+{"kind": "RELATIONSHIP", "id": "evidenced by", "label": "evidenced by", "definition": "A source document that records or supports the decision.", "origin": "Decision", "destination": "Source document", "cardinality": "MANY_TO_MANY"}
+{"kind": "RELATIONSHIP", "id": "for client", "label": "for client", "definition": "The client a matter is for.", "origin": "Matter", "destination": "Client", "cardinality": "MANY_TO_ONE"}
+{"kind": "RELATIONSHIP", "id": "in practice group", "label": "in practice group", "definition": "The practice group that owns the matter.", "origin": "Matter", "destination": "Practice group", "cardinality": "MANY_TO_ONE"}
+{"kind": "RELATIONSHIP", "id": "led by", "label": "led by", "definition": "The lead partner on the matter.", "origin": "Matter", "destination": "Lawyer", "cardinality": "MANY_TO_ONE"}
+{"kind": "RELATIONSHIP", "id": "on matter", "label": "on matter", "definition": "The matter a decision was made on.", "origin": "Decision", "destination": "Matter", "cardinality": "MANY_TO_ONE"}
+{"kind": "RELATIONSHIP", "id": "overrides", "label": "overrides", "definition": "The playbook position a client instruction departs from.", "origin": "Client instruction", "destination": "Playbook position", "cardinality": "MANY_TO_MANY"}
+{"kind": "RELATIONSHIP", "id": "screens", "label": "screens", "definition": "A matter the ethical wall blocks access to.", "origin": "Ethical wall", "destination": "Matter", "cardinality": "MANY_TO_MANY"}

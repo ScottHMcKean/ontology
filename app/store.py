@@ -1,0 +1,221 @@
+"""Data access for the shim. Two identities, on purpose:
+
+- The user (on-behalf-of token): every read of knowledge goes through the governed views, so matter
+  bounds, ethical walls and draft privacy are enforced by Unity Catalog for the person asking.
+  Every write runs as the user too, so the audit log records the real actor.
+- The app service principal: only queries the Vector Search index (recall) and triggers index syncs.
+  The index holds everything, so it never returns content directly; hits are re-read through the view.
+"""
+import os
+import time
+import uuid
+
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.service.sql import StatementParameterListItem, StatementState
+
+SCHEMA = os.environ.get("ONTOLOGY_SCHEMA", "shm_shed.legal_ontology")
+INDEX = f"{SCHEMA}.knowledge_index"
+WAREHOUSE = os.environ.get("DATABRICKS_WAREHOUSE_ID", "")
+VOLUME = "/Volumes/" + SCHEMA.replace(".", "/") + "/raw"
+
+_sp = None
+
+
+def sp():
+    global _sp
+    if _sp is None:
+        _sp = WorkspaceClient()
+    return _sp
+
+
+def user_client(token):
+    if not token:  # local dev: fall back to your CLI profile
+        return WorkspaceClient(profile=os.environ.get("DATABRICKS_CONFIG_PROFILE", "shm-shed"))
+    return WorkspaceClient(host=sp().config.host, token=token, auth_type="pat")
+
+
+def sql(w, statement, **params):
+    plist = [StatementParameterListItem(name=k, value=None if v is None else str(v)) for k, v in params.items()]
+    r = w.statement_execution.execute_statement(statement=statement, warehouse_id=WAREHOUSE,
+                                                parameters=plist, wait_timeout="30s")
+    while r.status.state in (StatementState.PENDING, StatementState.RUNNING):
+        time.sleep(0.5)
+        r = w.statement_execution.get_statement(r.statement_id)
+    if r.status.state != StatementState.SUCCEEDED:
+        raise RuntimeError(r.status.error.message if r.status.error else str(r.status.state))
+    if not r.manifest or not r.manifest.schema or not r.manifest.schema.columns:
+        return []
+    cols = [c.name for c in r.manifest.schema.columns]
+    return [dict(zip(cols, row)) for row in (r.result.data_array or [])] if r.result else []
+
+
+def whoami(w):
+    rows = sql(w, f"""SELECT current_user() AS user,
+        (SELECT first(role) FROM {SCHEMA}.access_map WHERE lower(user_email) = lower(current_user())) AS role,
+        (SELECT first(p.name) FROM {SCHEMA}.access_map a JOIN {SCHEMA}.people p ON p.person_id = a.persona_id
+          WHERE lower(a.user_email) = lower(current_user())) AS persona,
+        (SELECT concat_ws(', ', array_sort(collect_list(matter_id))) FROM {SCHEMA}.my_matters) AS matters""")
+    return rows[0] if rows else {}
+
+
+def audit(w, action, kind, oid, detail=""):
+    sql(w, f"INSERT INTO {SCHEMA}.audit_log VALUES (current_timestamp(), current_user(), :a, :k, :o, :d)",
+        a=action, k=kind, o=oid, d=detail[:2000])
+
+
+COLS = "id, kind, title, description, domain_id, matter_id, state, valid_from, valid_to, learned_at, source_path, concepts"
+
+
+def search(w, query, n=10, as_of=None, kinds=None):
+    """Vector Search for recall (as the app), then Unity Catalog for authorization (as the user)."""
+    vs = sp().vector_search_indexes.query_index(
+        index_name=INDEX, columns=["id"], query_text=query, query_type="HYBRID", num_results=max(50, n * 5))
+    ranked = [row[0] for row in (vs.result.data_array or [])]
+    if not ranked:
+        return [], 0
+    params = {f"i{i}": x for i, x in enumerate(ranked)}
+    where = f"id IN ({', '.join(':' + k for k in params)})"
+    if as_of:
+        where += " AND (valid_from IS NULL OR valid_from <= :as_of) AND (valid_to IS NULL OR valid_to > :as_of)"
+        params["as_of"] = as_of
+    if kinds:
+        where += f" AND kind IN ({', '.join(':k' + str(i) for i in range(len(kinds)))})"
+        params.update({f"k{i}": k for i, k in enumerate(kinds)})
+    rows = {r["id"]: r for r in sql(w, f"SELECT {COLS} FROM {SCHEMA}.knowledge WHERE {where}", **params)}
+    hits = [rows[i] for i in ranked if i in rows]
+    for rank, h in enumerate(hits, 1):
+        h["rank"] = rank
+    return hits[:n], len(ranked) - len(rows)  # second value: candidates the caller may not see
+
+
+def get(w, oid):
+    rows = sql(w, f"SELECT {COLS}, body, evidence, owner FROM {SCHEMA}.knowledge WHERE id = :id", id=oid)
+    return rows[0] if rows else None
+
+
+def by_source(w, path):
+    rows = sql(w, f"SELECT id FROM {SCHEMA}.knowledge WHERE kind = 'snippet' AND (source_path = :p OR concat('data/', source_path) = :p)", p=path)
+    return rows[0]["id"] if rows else None
+
+
+def facts(w, matter_id, valid_on=None, known_on=None):
+    q = f"SELECT * FROM {SCHEMA}.facts_governed WHERE matter_id = :m"
+    p = {"m": matter_id}
+    if valid_on:
+        q += " AND valid_from <= :v AND (valid_to IS NULL OR valid_to > :v)"
+        p["v"] = valid_on
+    if known_on:
+        q += " AND learned_at <= CAST(:k AS TIMESTAMP) + INTERVAL 1 DAY"
+        p["k"] = known_on
+    return sql(w, q + " ORDER BY attribute, valid_from", **p)
+
+
+def create_draft(w, title, content, domain_id, description="", synonyms=None, evidence=None, origin="agent"):
+    pid = f"draft-{uuid.uuid4().hex[:12]}"
+    m = sql(w, f"SELECT matter_id FROM {SCHEMA}.domains WHERE domain_id = :d", d=domain_id)
+    if not m:
+        raise ValueError(f"unknown domain {domain_id}")
+    matter = m[0]["matter_id"]
+    syn = "array(" + ", ".join(f":s{i}" for i in range(len(synonyms or []))) + ")"
+    ev = "array(" + ", ".join(f":e{i}" for i in range(len(evidence or []))) + ")"
+    params = {"id": pid, "d": domain_id, "m": matter, "t": title, "ds": description, "b": content, "o": origin}
+    params.update({f"s{i}": s for i, s in enumerate(synonyms or [])})
+    params.update({f"e{i}": e for i, e in enumerate(evidence or [])})
+    sql(w, f"""INSERT INTO {SCHEMA}.pages (page_id, domain_id, matter_id, title, description, synonyms, body, state,
+        page_type, origin, evidence, created_by, created_at)
+        VALUES (:id, :d, :m, :t, :ds, {syn}, :b, 'DRAFT', 'DEFAULT', :o, {ev}, current_user(), current_timestamp())""", **params)
+    refresh_row(w, pid)
+    audit(w, "create_draft", "page", pid, title)
+    return {"name": f"pages/{pid}", "display_name": title, "state": "DRAFT", "domain": f"domains/{domain_id}"}
+
+
+def refresh_row(w, pid):
+    """Upsert one page into knowledge_all and sync the index, instead of rebuilding everything."""
+    sql(w, f"""MERGE INTO {SCHEMA}.knowledge_all t USING (
+        SELECT page_id AS id, 'page' AS kind, title, description, body, domain_id, matter_id, state, created_by AS owner,
+               valid_from, valid_to, coalesce(reviewed_at, created_at) AS learned_at, source_path, evidence, concepts,
+               concat_ws('\\n', title, concat_ws(', ', synonyms), description, concat_ws(', ', concepts), body) AS search_text
+        FROM {SCHEMA}.pages WHERE page_id = :id) s ON t.id = s.id
+        WHEN MATCHED AND s.state = 'REJECTED' THEN DELETE
+        WHEN MATCHED THEN UPDATE SET *
+        WHEN NOT MATCHED AND s.state <> 'REJECTED' THEN INSERT *""", id=pid)
+    try:
+        sp().vector_search_indexes.sync_index(INDEX)
+    except Exception:  # a sync already running picks the change up next time
+        pass
+
+
+def drafts(w):
+    pages = sql(w, f"""SELECT k.id, k.title, k.description, k.matter_id, k.owner, k.learned_at, p.origin
+        FROM {SCHEMA}.knowledge k JOIN {SCHEMA}.pages p ON p.page_id = k.id
+        WHERE k.state = 'DRAFT' ORDER BY k.learned_at DESC""")
+    skills = sql(w, f"""SELECT skill_id, version, title, body, size(support_sessions) AS sessions, stats, created_at
+        FROM {SCHEMA}.skills WHERE state = 'DRAFT' ORDER BY skill_id""")
+    return pages, skills
+
+
+def is_steward(w):
+    r = sql(w, f"SELECT count(*) AS n FROM {SCHEMA}.access_map WHERE lower(user_email) = lower(current_user()) AND role = 'steward'")
+    return bool(r and int(r[0]["n"]))
+
+
+def review_page(w, pid, approve):
+    if not is_steward(w):
+        raise PermissionError("only stewards can review")
+    state = "PUBLISHED" if approve else "REJECTED"
+    sql(w, f"""UPDATE {SCHEMA}.pages SET state = :s, reviewed_by = current_user(), reviewed_at = current_timestamp()
+        WHERE page_id = :id AND state = 'DRAFT'""", s=state, id=pid)
+    refresh_row(w, pid)
+    audit(w, "approve" if approve else "reject", "page", pid)
+
+
+def review_skill(w, skill_id, approve, files_client=None):
+    if not is_steward(w):
+        raise PermissionError("only stewards can review")
+    if not approve:
+        sql(w, f"UPDATE {SCHEMA}.skills SET state = 'REJECTED', reviewed_by = current_user(), reviewed_at = current_timestamp() WHERE skill_id = :id AND state = 'DRAFT'", id=skill_id)
+        audit(w, "reject", "skill", skill_id)
+        return None
+    nxt = sql(w, f"SELECT coalesce(max(version), 0) + 1 AS v FROM {SCHEMA}.skills WHERE skill_id = :id AND state = 'APPROVED'", id=skill_id)[0]["v"]
+    sql(w, f"""UPDATE {SCHEMA}.skills SET state = 'APPROVED', version = CAST(:v AS INT), reviewed_by = current_user(),
+        reviewed_at = current_timestamp() WHERE skill_id = :id AND state = 'DRAFT'""", v=nxt, id=skill_id)
+    body = sql(w, f"SELECT body FROM {SCHEMA}.skills WHERE skill_id = :id AND version = CAST(:v AS INT)", id=skill_id, v=nxt)[0]["body"]
+    path = f"{VOLUME}/skills/{skill_id}/v{nxt}/SKILL.md"
+    import io
+    (files_client or w).files.upload(path, io.BytesIO(body.encode()), overwrite=True)
+    sql(w, f"""MERGE INTO {SCHEMA}.knowledge_all t USING (
+        SELECT concat('skill-', skill_id, '-v', CAST(version AS STRING)) AS id, 'skill' AS kind,
+               concat(title, ' (v', CAST(version AS STRING), ')') AS title,
+               concat('Approved workflow from ', CAST(size(support_sessions) AS STRING), ' sessions') AS description,
+               body, 'firm' AS domain_id, CAST(NULL AS STRING) AS matter_id, 'PUBLISHED' AS state, CAST(NULL AS STRING) AS owner,
+               CAST(NULL AS DATE) AS valid_from, CAST(NULL AS DATE) AS valid_to, reviewed_at AS learned_at, :path AS source_path,
+               support_sessions AS evidence, CAST(NULL AS ARRAY<STRING>) AS concepts, concat_ws('\\n', title, body) AS search_text
+        FROM {SCHEMA}.skills WHERE skill_id = :id AND version = CAST(:v AS INT)) s ON t.id = s.id
+        WHEN NOT MATCHED THEN INSERT *""", id=skill_id, v=nxt, path=path)
+    try:
+        sp().vector_search_indexes.sync_index(INDEX)
+    except Exception:
+        pass
+    audit(w, "approve", "skill", f"{skill_id}@v{nxt}", path)
+    return path
+
+
+def feedback(w, args):
+    import json
+    sql(w, f"INSERT INTO {SCHEMA}.feedback VALUES (current_timestamp(), current_user(), :q, :s, :c, :f, :o)",
+        q=args.get("user_question", ""), s=args.get("search_query", ""), c=json.dumps(args.get("citations", [])),
+        f=json.dumps(args.get("feedback", [])), o=args.get("outcome", ""))
+
+
+def domains_tree(w):
+    return sql(w, f"""SELECT d.domain_id, d.parent_id, d.level, d.label, d.matter_id,
+        (d.matter_id IS NULL OR d.matter_id IN (SELECT matter_id FROM {SCHEMA}.my_matters)) AS visible
+        FROM {SCHEMA}.domains d ORDER BY d.tag""")
+
+
+def model(w):
+    return sql(w, f"SELECT kind, id, label, definition, origin, destination, cardinality, parent FROM {SCHEMA}.model ORDER BY kind, id")
+
+
+def audit_rows(w, n=100):
+    return sql(w, f"SELECT * FROM {SCHEMA}.audit_log ORDER BY event_time DESC LIMIT {int(n)}")

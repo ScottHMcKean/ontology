@@ -1,0 +1,60 @@
+{
+  "session_id": "S-0001",
+  "user": "priya.raman@examplelaw.example",
+  "assistant": "Drafting assistant",
+  "matter_id": "M-2026-001",
+  "started_at": "2026-03-24T15:30:00Z",
+  "events": [
+    {
+      "ts": "2026-03-24T15:30:40Z",
+      "type": "user",
+      "text": "Set the vendor indemnity cap in the Orbis MSA to 15%."
+    },
+    {
+      "ts": "2026-03-24T15:31:20Z",
+      "type": "tool_call",
+      "tool": "mail.search",
+      "args": {
+        "query": "Kestrel indemnity cap risk",
+        "mailbox": "priya.raman"
+      }
+    },
+    {
+      "ts": "2026-03-24T15:32:00Z",
+      "type": "tool_result",
+      "tool": "mail.search",
+      "ref": "data/email/M-2026-001/2026-03-24-client-cannot-take-risk.eml",
+      "text": "Ana Lopes (GC): The client can't take this risk below $1.8M, our cyber insurance retention. 15% is the floor."
+    },
+    {
+      "ts": "2026-03-24T15:32:40Z",
+      "type": "tool_call",
+      "tool": "ontology_search",
+      "args": {
+        "search_query": "indemnity cap playbook"
+      }
+    },
+    {
+      "ts": "2026-03-24T15:33:20Z",
+      "type": "tool_result",
+      "tool": "ontology_search",
+      "ref": "data/playbooks/indemnity-caps.md",
+      "text": "Playbook default: open at 10% of total contract value."
+    },
+    {
+      "ts": "2026-03-24T15:34:00Z",
+      "type": "assistant",
+      "text": "Updated section 12.2 to 15% of TCV. This departs from the 10% playbook default on the client's instruction of 2026-03-24."
+    },
+    {
+      "ts": "2026-03-24T15:34:40Z",
+      "type": "tool_call",
+      "tool": "doc.redline",
+      "args": {
+        "doc": "data/documents/M-2026-001/03-draft-msa-v2.md",
+        "section": "12.2",
+        "value": "15%"
+      }
+    }
+  ]
+}

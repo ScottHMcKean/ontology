@@ -1,0 +1,26 @@
+matter_id,client,group,kind,title,opened,lead
+M-2026-001,Kestrel-Logistics,Corporate,Master services agreement,Kestrel Logistics cloud MSA with Orbis Cloud,2026-02-16,P-001
+M-2026-002,Kestrel-Logistics,Corporate,Master services agreement,Kestrel Logistics master services agreement,2026-07-09,P-001
+M-2026-003,Kestrel-Logistics,Corporate,Master services agreement,Kestrel Logistics master services agreement,2026-04-23,P-002
+M-2026-004,Kestrel-Logistics,Corporate,Share purchase,Kestrel Logistics share purchase,2026-08-06,P-002
+M-2026-005,Tidewater-Foods,Corporate,Joint venture,Tidewater Foods joint venture,2026-03-30,P-003
+M-2026-006,Tidewater-Foods,Litigation,Arbitration,Tidewater Foods arbitration,2026-06-22,P-030
+M-2026-007,Alder-Health,Corporate,Joint venture,Alder Health joint venture,2026-05-20,P-003
+M-2026-008,Alder-Health,Corporate,Share purchase,Alder Health share purchase,2026-05-07,P-003
+M-2026-009,Pinecrest-Energy,Finance,Security package,Pinecrest Energy security package,2026-11-08,P-016
+M-2026-010,Pinecrest-Energy,Finance,Security package,Pinecrest Energy security package,2026-02-20,P-016
+M-2026-011,Pinecrest-Energy,Finance,Project financing,Pinecrest Energy project financing,2026-07-17,P-017
+M-2026-012,Mosaic-Retail,Finance,Note issuance,Mosaic Retail note issuance,2026-11-04,P-015
+M-2026-013,Mosaic-Retail,Finance,Project financing,Mosaic Retail project financing,2026-04-30,P-016
+M-2026-014,Mosaic-Retail,Finance,Credit facility,Mosaic Retail credit facility,2026-10-06,P-015
+M-2026-015,Ironbridge-Capital,Finance,Security package,Ironbridge Capital security package,2026-09-27,P-015
+M-2026-016,Ironbridge-Capital,Finance,Note issuance,Ironbridge Capital note issuance,2026-05-26,P-015
+M-2026-017,Orbis-Cloud,Corporate,Joint venture,Orbis Cloud joint venture,2026-03-03,P-003
+M-2026-018,Orbis-Cloud,Corporate,Distribution agreement,Orbis Cloud distribution agreement,2026-06-15,P-003
+M-2026-019,Orbis-Cloud,Corporate,Share purchase,Orbis Cloud share purchase,2026-01-27,P-002
+M-2026-020,Redwater-Mining,Litigation,Commercial dispute,Redwater Mining commercial dispute,2026-04-18,P-031
+M-2026-021,Redwater-Mining,Litigation,Class action defence,Redwater Mining class action defence,2026-08-07,P-029
+M-2026-022,Lumen-Telecom,Litigation,Arbitration,Lumen Telecom arbitration,2026-06-27,P-030
+M-2026-023,Lumen-Telecom,Litigation,Regulatory inquiry,Lumen Telecom regulatory inquiry,2026-09-22,P-030
+M-2026-024,Cobalt-Mobility,Corporate,Distribution agreement,Cobalt Mobility distribution agreement,2026-06-19,P-003
+M-2026-025,Cobalt-Mobility,Corporate,Share purchase,Cobalt Mobility share purchase,2026-06-11,P-001

@@ -1,0 +1,43 @@
+person_id,name,role,group,email
+P-001,Priya Raman,Partner,Corporate,priya.raman@examplelaw.example
+P-002,Daniel Okafor,Partner,Corporate,daniel.okafor@examplelaw.example
+P-003,Owen Lindqvist,Partner,Corporate,owen.lindqvist@examplelaw.example
+P-004,Mei Lindqvist,Senior Associate,Corporate,mei.lindqvist@examplelaw.example
+P-005,Sofia Okafor,Senior Associate,Corporate,sofia.okafor@examplelaw.example
+P-006,Priya Brandt,Senior Associate,Corporate,priya.brandt@examplelaw.example
+P-007,Nadia Whitlock,Senior Associate,Corporate,nadia.whitlock@examplelaw.example
+P-008,Callum Castellan,Associate,Corporate,callum.castellan@examplelaw.example
+P-009,Elena Sandhu,Associate,Corporate,elena.sandhu@examplelaw.example
+P-010,Hana Fairbank,Associate,Corporate,hana.fairbank@examplelaw.example
+P-011,Nadia Lindqvist,Associate,Corporate,nadia.lindqvist@examplelaw.example
+P-012,Theo Raman,Associate,Corporate,theo.raman@examplelaw.example
+P-013,Amara Whitlock,Paralegal,Corporate,amara.whitlock@examplelaw.example
+P-014,Leila Lindqvist,Paralegal,Corporate,leila.lindqvist@examplelaw.example
+P-015,Theo Adeyemi,Partner,Finance,theo.adeyemi@examplelaw.example
+P-016,Leila Nguyen,Partner,Finance,leila.nguyen@examplelaw.example
+P-017,Theo Okafor,Partner,Finance,theo.okafor@examplelaw.example
+P-018,Mei Castellan,Senior Associate,Finance,mei.castellan@examplelaw.example
+P-019,Callum Okafor,Senior Associate,Finance,callum.okafor@examplelaw.example
+P-020,Elena Whitlock,Senior Associate,Finance,elena.whitlock@examplelaw.example
+P-021,Samir Fairbank,Senior Associate,Finance,samir.fairbank@examplelaw.example
+P-022,Victor Lindqvist,Associate,Finance,victor.lindqvist@examplelaw.example
+P-023,Callum Whitlock,Associate,Finance,callum.whitlock@examplelaw.example
+P-024,Elena Ferreira,Associate,Finance,elena.ferreira@examplelaw.example
+P-025,Hana Raman,Associate,Finance,hana.raman@examplelaw.example
+P-026,Callum Nguyen,Associate,Finance,callum.nguyen@examplelaw.example
+P-027,Zara Raman,Paralegal,Finance,zara.raman@examplelaw.example
+P-028,Rafael Raman,Paralegal,Finance,rafael.raman@examplelaw.example
+P-029,Samir Nguyen,Partner,Litigation,samir.nguyen@examplelaw.example
+P-030,Zara Sandhu,Partner,Litigation,zara.sandhu@examplelaw.example
+P-031,Priya Whitlock,Partner,Litigation,priya.whitlock@examplelaw.example
+P-032,Nadia Brandt,Senior Associate,Litigation,nadia.brandt@examplelaw.example
+P-033,Tomas Adeyemi,Senior Associate,Litigation,tomas.adeyemi@examplelaw.example
+P-034,Leila Brandt,Senior Associate,Litigation,leila.brandt@examplelaw.example
+P-035,Elena Nguyen,Senior Associate,Litigation,elena.nguyen@examplelaw.example
+P-036,Daniel Castellan,Associate,Litigation,daniel.castellan@examplelaw.example
+P-037,Mei Sandhu,Associate,Litigation,mei.sandhu@examplelaw.example
+P-038,Sofia Brandt,Associate,Litigation,sofia.brandt@examplelaw.example
+P-039,Victor Whitlock,Associate,Litigation,victor.whitlock@examplelaw.example
+P-040,Theo Ferreira,Associate,Litigation,theo.ferreira@examplelaw.example
+P-041,Amara Castellan,Paralegal,Litigation,amara.castellan@examplelaw.example
+P-042,Owen Ferreira,Paralegal,Litigation,owen.ferreira@examplelaw.example

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block content %}
+<h1>Steward review</h1>
+{% if msg %}<div class="note">{{ msg }}</div>{% endif %}
+{% if not steward %}<div class="note">You are not a steward, so you can see drafts you own but not approve them.</div>{% endif %}
+<h2>Draft pages ({{ pages|length }})</h2>
+<p class="meta">From dreaming (sessions distilled into decisions) and from agents through <code>ontology_create_page</code>. Nothing is published without review.</p>
+{% for p in pages %}<div class="card k-page"><span class="tag DRAFT">DRAFT</span><span class="tag">{{ p.origin }}</span>{% if p.matter_id %}<span class="tag">{{ p.matter_id }}</span>{% endif %}
+<a href="/k/{{ p.id }}"><b>{{ p.title }}</b></a><div class="meta">{{ p.description }} · by {{ p.owner }} · {{ (p.learned_at or "")[:16] }}</div>
+{% if steward %}<form method="post" action="/review/page/{{ p.id }}" style="margin-top:8px"><button class="primary" name="decision" value="approve">Publish</button> <button class="danger" name="decision" value="reject">Reject</button></form>{% endif %}</div>{% endfor %}
+<h2>SKILL.md candidates ({{ skills|length }})</h2>
+<p class="meta">Mined from logged sessions: observe → find patterns → recommend → a knowledge manager approves → versioned SKILL.md in the volume.</p>
+{% for s in skills %}<div class="card k-skill"><span class="tag DRAFT">DRAFT</span><b>{{ s.title }}</b> <span class="meta">from {{ s.sessions }} sessions</span>
+<details><summary class="meta">observed pattern</summary><pre>{{ s.stats }}</pre></details>
+<div class="body">{{ s.body | md | safe }}</div>
+{% if steward %}<form method="post" action="/review/skill/{{ s.skill_id }}" style="margin-top:8px"><button class="primary" name="decision" value="approve">Approve as next version</button> <button class="danger" name="decision" value="reject">Reject</button></form>{% endif %}</div>{% endfor %}
+{% endblock %}

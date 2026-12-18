@@ -1,0 +1,82 @@
+{
+  "session_id": "S-0002",
+  "user": "daniel.okafor@examplelaw.example",
+  "assistant": "Review assistant",
+  "matter_id": "M-2026-008",
+  "started_at": "2026-09-10T18:00:00Z",
+  "events": [
+    {
+      "ts": "2026-09-10T18:00:40Z",
+      "type": "user",
+      "text": "Review the counterparty's governing law clause for Alder Health."
+    },
+    {
+      "ts": "2026-09-10T18:01:59Z",
+      "type": "tool_call",
+      "tool": "ontology_search",
+      "args": {
+        "clause": "governing law"
+      },
+      "note": "Look up the firm playbook position for the clause"
+    },
+    {
+      "ts": "2026-09-10T18:02:55Z",
+      "type": "tool_call",
+      "tool": "doc.read",
+      "args": {
+        "clause": "governing law"
+      },
+      "note": "Read the counterparty draft clause"
+    },
+    {
+      "ts": "2026-09-10T18:04:34Z",
+      "type": "tool_call",
+      "tool": "mail.search",
+      "args": {
+        "clause": "governing law"
+      },
+      "note": "Find the client's instruction or risk appetite in email"
+    },
+    {
+      "ts": "2026-09-10T18:06:18Z",
+      "type": "tool_call",
+      "tool": "compare",
+      "args": {
+        "clause": "governing law"
+      },
+      "note": "Compare the draft with the playbook and the client instruction"
+    },
+    {
+      "ts": "2026-09-10T18:06:57Z",
+      "type": "tool_call",
+      "tool": "conflicts.check",
+      "args": {
+        "clause": "governing law"
+      },
+      "note": "Confirm no ethical wall blocks the matter"
+    },
+    {
+      "ts": "2026-09-10T18:07:58Z",
+      "type": "tool_call",
+      "tool": "doc.redline",
+      "args": {
+        "clause": "governing law"
+      },
+      "note": "Draft the redline"
+    },
+    {
+      "ts": "2026-09-10T18:09:53Z",
+      "type": "tool_call",
+      "tool": "ontology_create_page",
+      "args": {
+        "clause": "governing law"
+      },
+      "note": "Record the decision with citations as a draft page"
+    },
+    {
+      "ts": "2026-09-10T18:10:33Z",
+      "type": "assistant",
+      "text": "Redline ready for the governing law clause, with the playbook position and client instruction cited."
+    }
+  ]
+}

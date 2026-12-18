@@ -1,0 +1,82 @@
+{
+  "session_id": "S-0005",
+  "user": "priya.raman@examplelaw.example",
+  "assistant": "Research assistant",
+  "matter_id": "M-2026-003",
+  "started_at": "2026-05-28T11:00:00Z",
+  "events": [
+    {
+      "ts": "2026-05-28T11:00:40Z",
+      "type": "user",
+      "text": "Review the counterparty's indemnity cap clause for Kestrel Logistics."
+    },
+    {
+      "ts": "2026-05-28T11:01:16Z",
+      "type": "tool_call",
+      "tool": "ontology_search",
+      "args": {
+        "clause": "indemnity cap"
+      },
+      "note": "Look up the firm playbook position for the clause"
+    },
+    {
+      "ts": "2026-05-28T11:02:00Z",
+      "type": "tool_call",
+      "tool": "doc.read",
+      "args": {
+        "clause": "indemnity cap"
+      },
+      "note": "Read the counterparty draft clause"
+    },
+    {
+      "ts": "2026-05-28T11:02:34Z",
+      "type": "tool_call",
+      "tool": "mail.search",
+      "args": {
+        "clause": "indemnity cap"
+      },
+      "note": "Find the client's instruction or risk appetite in email"
+    },
+    {
+      "ts": "2026-05-28T11:04:28Z",
+      "type": "tool_call",
+      "tool": "compare",
+      "args": {
+        "clause": "indemnity cap"
+      },
+      "note": "Compare the draft with the playbook and the client instruction"
+    },
+    {
+      "ts": "2026-05-28T11:05:09Z",
+      "type": "tool_call",
+      "tool": "conflicts.check",
+      "args": {
+        "clause": "indemnity cap"
+      },
+      "note": "Confirm no ethical wall blocks the matter"
+    },
+    {
+      "ts": "2026-05-28T11:05:33Z",
+      "type": "tool_call",
+      "tool": "doc.redline",
+      "args": {
+        "clause": "indemnity cap"
+      },
+      "note": "Draft the redline"
+    },
+    {
+      "ts": "2026-05-28T11:07:15Z",
+      "type": "tool_call",
+      "tool": "ontology_create_page",
+      "args": {
+        "clause": "indemnity cap"
+      },
+      "note": "Record the decision with citations as a draft page"
+    },
+    {
+      "ts": "2026-05-28T11:07:55Z",
+      "type": "assistant",
+      "text": "Redline ready for the indemnity cap clause, with the playbook position and client instruction cited."
+    }
+  ]
+}

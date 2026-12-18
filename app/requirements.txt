@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+jinja2
+markdown
+python-multipart
+databricks-sdk>=0.60

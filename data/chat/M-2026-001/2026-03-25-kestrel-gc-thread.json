@@ -1,0 +1,22 @@
+{
+  "platform": "Teams",
+  "channel": "Kestrel x Example Law: Orbis MSA",
+  "matter_id": "M-2026-001",
+  "messages": [
+    {
+      "ts": "2026-03-25T10:02:00-07:00",
+      "from": "Priya Raman",
+      "text": "Confirming from your email: the indemnity cap goes to 15% of TCV ($1.8M), matching your insurance retention."
+    },
+    {
+      "ts": "2026-03-25T10:09:00-07:00",
+      "from": "Ana Lopes (Kestrel GC)",
+      "text": "Correct. Not negotiable below 15%. Decision is mine, document it."
+    },
+    {
+      "ts": "2026-03-25T10:15:00-07:00",
+      "from": "Priya Raman",
+      "text": "Recorded. I will open at 25% to leave room, and hold at 15%."
+    }
+  ]
+}

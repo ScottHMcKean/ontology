@@ -1,0 +1,82 @@
+{
+  "session_id": "S-0007",
+  "user": "nadia.whitlock@examplelaw.example",
+  "assistant": "Drafting assistant",
+  "matter_id": "M-2026-025",
+  "started_at": "2026-07-21T08:00:00Z",
+  "events": [
+    {
+      "ts": "2026-07-21T08:00:40Z",
+      "type": "user",
+      "text": "Review the counterparty's termination for convenience clause for Cobalt Mobility."
+    },
+    {
+      "ts": "2026-07-21T08:01:52Z",
+      "type": "tool_call",
+      "tool": "ontology_search",
+      "args": {
+        "clause": "termination for convenience"
+      },
+      "note": "Look up the firm playbook position for the clause"
+    },
+    {
+      "ts": "2026-07-21T08:02:49Z",
+      "type": "tool_call",
+      "tool": "doc.read",
+      "args": {
+        "clause": "termination for convenience"
+      },
+      "note": "Read the counterparty draft clause"
+    },
+    {
+      "ts": "2026-07-21T08:04:22Z",
+      "type": "tool_call",
+      "tool": "mail.search",
+      "args": {
+        "clause": "termination for convenience"
+      },
+      "note": "Find the client's instruction or risk appetite in email"
+    },
+    {
+      "ts": "2026-07-21T08:05:02Z",
+      "type": "tool_call",
+      "tool": "compare",
+      "args": {
+        "clause": "termination for convenience"
+      },
+      "note": "Compare the draft with the playbook and the client instruction"
+    },
+    {
+      "ts": "2026-07-21T08:05:58Z",
+      "type": "tool_call",
+      "tool": "conflicts.check",
+      "args": {
+        "clause": "termination for convenience"
+      },
+      "note": "Confirm no ethical wall blocks the matter"
+    },
+    {
+      "ts": "2026-07-21T08:07:10Z",
+      "type": "tool_call",
+      "tool": "doc.redline",
+      "args": {
+        "clause": "termination for convenience"
+      },
+      "note": "Draft the redline"
+    },
+    {
+      "ts": "2026-07-21T08:08:56Z",
+      "type": "tool_call",
+      "tool": "ontology_create_page",
+      "args": {
+        "clause": "termination for convenience"
+      },
+      "note": "Record the decision with citations as a draft page"
+    },
+    {
+      "ts": "2026-07-21T08:09:36Z",
+      "type": "assistant",
+      "text": "Redline ready for the termination for convenience clause, with the playbook position and client instruction cited."
+    }
+  ]
+}

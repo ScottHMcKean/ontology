@@ -1,0 +1,36 @@
+{
+  "session_id": "S-0011",
+  "user": "daniel.castellan@examplelaw.example",
+  "assistant": "Research assistant",
+  "matter_id": "M-2026-006",
+  "started_at": "2026-07-10T00:00:00Z",
+  "events": [
+    {
+      "ts": "2026-07-10T00:00:40Z",
+      "type": "user",
+      "text": "Find our prior work on Rule 12(b)(2) dismissal for Tidewater Foods."
+    },
+    {
+      "ts": "2026-07-10T00:01:20Z",
+      "type": "tool_call",
+      "tool": "ontology_search",
+      "args": {
+        "search_query": "Rule 12(b)(2) dismissal"
+      }
+    },
+    {
+      "ts": "2026-07-10T00:02:00Z",
+      "type": "tool_call",
+      "tool": "doc.search",
+      "args": {
+        "query": "Rule 12(b)(2) dismissal",
+        "scope": "firm precedents"
+      }
+    },
+    {
+      "ts": "2026-07-10T00:02:40Z",
+      "type": "assistant",
+      "text": "Found two prior briefs on lack of personal jurisdiction."
+    }
+  ]
+}

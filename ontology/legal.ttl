@@ -1,0 +1,120 @@
+# Example Law legal ontology: the schema the firm's knowledge hangs off. Synthetic.
+# Import into the local UC OSS server:
+#   uc-knowledge-import-rdf --file ontology/legal.ttl --domain firm --dry-run
+#   uc-knowledge-import-rdf --file ontology/legal.ttl --domain firm --publish
+
+@prefix lo:      <https://ontology.examplelaw.example/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# Classes.
+
+lo:PracticeGroup a owl:Class ;
+  rdfs:label "Practice group" ;
+  skos:definition "A department of the firm that owns matters, such as Corporate or Litigation." .
+
+lo:Client a owl:Class ;
+  rdfs:label "Client" ;
+  skos:altLabel "Customer" ;
+  skos:definition "An organization the firm represents on one or more matters." .
+
+lo:Matter a owl:Class ;
+  rdfs:label "Matter" ;
+  skos:altLabel "Engagement", "File" ;
+  skos:definition "One piece of legal work for one client, identified by a matter number such as M-2026-001." .
+
+lo:Lawyer a owl:Class ;
+  rdfs:label "Lawyer" ;
+  skos:altLabel "Timekeeper" ;
+  skos:definition "A partner, associate or paralegal who works on matters." .
+
+lo:Decision a owl:Class ;
+  rdfs:label "Decision" ;
+  skos:definition "A position the firm or client took on a term, with the reason and the evidence for it." ;
+  dcterms:description "A decision records what was decided, who decided it, when it took effect, and which documents evidence it." .
+
+lo:ClientInstruction a owl:Class ;
+  rdfs:label "Client instruction" ;
+  skos:definition "A decision made by the client and communicated to the firm, which overrides the firm playbook." ;
+  rdfs:subClassOf lo:Decision .
+
+lo:SourceDocument a owl:Class ;
+  rdfs:label "Source document" ;
+  skos:altLabel "Evidence" ;
+  skos:definition "An email, chat thread, draft, amendment or memo on a matter." .
+
+lo:PlaybookPosition a owl:Class ;
+  rdfs:label "Playbook position" ;
+  skos:definition "The firm's default negotiating position on a clause, used unless a client instruction overrides it." .
+
+lo:EthicalWall a owl:Class ;
+  rdfs:label "Ethical wall" ;
+  skos:altLabel "Information barrier" ;
+  skos:definition "A screen that blocks staff on one matter from information on an adverse matter." .
+
+# Properties.
+
+lo:capPercent a owl:DatatypeProperty ;
+  rdfs:label "Cap percent" ;
+  skos:definition "The agreed cap as a percentage of total contract value." ;
+  rdfs:domain lo:Decision ;
+  rdfs:range xsd:decimal .
+
+lo:effectiveDate a owl:DatatypeProperty ;
+  rdfs:label "Effective date" ;
+  skos:definition "The date the decision became binding. Earlier drafts with other values are superseded." ;
+  rdfs:domain lo:Decision ;
+  rdfs:range xsd:date .
+
+lo:matterNumber a owl:DatatypeProperty ;
+  rdfs:label "Matter number" ;
+  skos:definition "The firm's identifier for a matter, such as M-2026-001." ;
+  rdfs:domain lo:Matter ;
+  rdfs:range xsd:string .
+
+# Relationships.
+
+lo:forClient a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "for client" ;
+  skos:definition "The client a matter is for." ;
+  rdfs:domain lo:Matter ;
+  rdfs:range lo:Client .
+
+lo:inPracticeGroup a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "in practice group" ;
+  skos:definition "The practice group that owns the matter." ;
+  rdfs:domain lo:Matter ;
+  rdfs:range lo:PracticeGroup .
+
+lo:ledBy a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "led by" ;
+  skos:definition "The lead partner on the matter." ;
+  rdfs:domain lo:Matter ;
+  rdfs:range lo:Lawyer .
+
+lo:onMatter a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "on matter" ;
+  skos:definition "The matter a decision was made on." ;
+  rdfs:domain lo:Decision ;
+  rdfs:range lo:Matter .
+
+lo:evidencedBy a owl:ObjectProperty ;
+  rdfs:label "evidenced by" ;
+  skos:definition "A source document that records or supports the decision." ;
+  rdfs:domain lo:Decision ;
+  rdfs:range lo:SourceDocument .
+
+lo:overrides a owl:ObjectProperty ;
+  rdfs:label "overrides" ;
+  skos:definition "The playbook position a client instruction departs from." ;
+  rdfs:domain lo:ClientInstruction ;
+  rdfs:range lo:PlaybookPosition .
+
+lo:screens a owl:ObjectProperty ;
+  rdfs:label "screens" ;
+  skos:definition "A matter the ethical wall blocks access to." ;
+  rdfs:domain lo:EthicalWall ;
+  rdfs:range lo:Matter .

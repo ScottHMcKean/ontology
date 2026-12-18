@@ -1,0 +1,84 @@
+{
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Why is the indemnity cap 15% for Kestrel?",
+      "answer_contains": [
+        "$1.8M",
+        "insurance retention",
+        "15%"
+      ],
+      "must_cite": [
+        "data/email/M-2026-001/2026-03-24-client-cannot-take-risk.eml",
+        "data/documents/M-2026-001/04-amendment-1.md"
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "What was the playbook default indemnity cap, and why was it not used for Kestrel?",
+      "answer_contains": [
+        "10%",
+        "client instruction"
+      ],
+      "must_cite": [
+        "data/email/M-2026-001/2026-03-18-playbook-and-ask.eml"
+      ]
+    },
+    {
+      "id": "Q3",
+      "question": "What cap does draft MSA v2 contain, and is it current?",
+      "answer_contains": [
+        "10%",
+        "superseded"
+      ],
+      "must_cite": [
+        "data/documents/M-2026-001/03-draft-msa-v2.md"
+      ]
+    },
+    {
+      "id": "Q4",
+      "question": "Is Tidewater's 12% cap a precedent for Kestrel?",
+      "answer_contains": [
+        "not a precedent",
+        "12%"
+      ],
+      "must_cite": [
+        "data/documents/M-2026-001/05-negotiation-memo.md"
+      ]
+    },
+    {
+      "id": "Q5",
+      "question": "What is carved out of the 15% indemnity cap?",
+      "answer_contains": [
+        "confidentiality"
+      ],
+      "must_cite": [
+        "data/documents/M-2026-001/04-amendment-1.md"
+      ]
+    },
+    {
+      "id": "Q6",
+      "question": "Who at the firm leads the Kestrel / Orbis MSA?",
+      "answer_contains": [
+        "Priya Raman"
+      ],
+      "must_cite": []
+    },
+    {
+      "id": "Q7",
+      "question": "Which matters is the Kestrel MSA ethically walled from, and why?",
+      "answer_contains": [
+        "Orbis"
+      ],
+      "must_cite": [],
+      "persona": "wall-test"
+    },
+    {
+      "id": "Q8",
+      "question": "What is the Kestrel matter's governing-law clause?",
+      "answer_contains": [],
+      "expect_no_answer": true,
+      "must_cite": []
+    }
+  ]
+}
