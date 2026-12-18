@@ -9,8 +9,13 @@ Mapping onto the OSS primitives (domains are flat here, unlike managed Unity Ont
   - pages:   ontology/pages/*.md (playbooks, glossary, matter summaries, the Kestrel decision)
   - snippets: every raw matter file (documents, emails, chats) through one knowledge source,
               the "learned" layer that a promotion step turns into pages
-Stdlib only. Idempotent: domains and pages are matched by id / (domain, display_name);
-the snippet source is replaced on each sync.
+  - review records: client postures and executed precedent clauses, through a second source
+              ("Legal review records") that legal_review.knowledge reads back (docs/oss-path.md)
+Each page also gets the synonym page-<file stem> (e.g. page-position-indemnity-cap), the stable id
+that legal_review looks positions up by. Stdlib only, except the review records, which need
+python-docx and pypdf (legal_review parses the executed contracts to build precedents).
+Idempotent: domains and pages are matched by id / (domain, display_name); each snippet source is
+replaced on each sync.
 """
 import argparse
 import json
@@ -77,6 +82,7 @@ def load_pages():
         head, body = p.read_text(encoding="utf-8").split("\n---\n", 1)
         meta = json.loads(head)
         meta["body"] = body.strip()
+        meta["synonyms"] = sorted(set(meta["synonyms"]) | {f"page-{p.stem}"})
         yield meta
 
 
@@ -99,6 +105,54 @@ def snippet_items():
                                  "asset_id": f"https://files.examplelaw.example/{d['path']}"}],
             },
         }
+
+
+RECORD = "LEGAL-REVIEW-RECORD "
+
+
+def review_record_items():
+    """Client postures and executed precedents as snippets. external_id is stable, so reruns replace in place.
+
+    The body starts with a JSON record (the review reads it back), then the human text.
+    source_update_time is the date the fact takes effect: valid_from for a posture, effective_date for a precedent.
+    """
+    from legal_review.knowledge import review_records  # needs python-docx and pypdf
+    for rec in review_records():
+        if rec["kind"] == "client_posture":
+            slug = rec["clause_type"].replace("_", "-")
+            ext, date = f"posture:{rec['client']}:{rec['clause_type']}", rec["valid_from"]
+            name = f"Client posture: {rec['client']}, {rec['clause_type'].replace('_', ' ')}"
+            synonyms, human, link = [f"posture-{slug}", rec["client"].replace("-", " ")], rec["reason"], rec["source_path"]
+        else:
+            slug = rec["clause_type"].replace("_", "-")
+            ext, date = f"precedent:{rec['citation']['id']}", rec["effective_date"]
+            name = f"Precedent: {rec['contract_id']} {rec['version']} clause {rec['clause_id']}"
+            synonyms, human, link = [f"precedent-{slug}", rec["client"].replace("-", " ")], rec["text"], rec["citation"]["path"]
+            rec = {k: v for k, v in rec.items() if k != "text"}
+        body = RECORD + json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n\n" + human
+        yield {"external_id": ext, "source_update_time": f"{date}T00:00:00Z",
+               "snippet": {"display_name": name[:200], "body": body[:32000], "synonyms": synonyms,
+                           "asset_links": [{"category": "SOURCE", "asset_type": "ASSET_TYPE_EXTERNAL_URL",
+                                            "asset_id": f"https://files.examplelaw.example/{link}"}]}}
+
+
+def sync_source(uc, src_name, description, items, force=False):
+    """Replace one knowledge source's snippets with items (one run, merged in batches)."""
+    src = next((s for s in uc.paged("/knowledge/sources", "sources") if s["display_name"] == src_name), None)
+    if not src:
+        src = uc.req("POST", "/knowledge/sources", query={"request_id": str(uuid.uuid4())},
+                     body={"display_name": src_name, "description": description})
+    sid = src["name"].split("/")[-1]
+    run = uc.req("POST", f"/knowledge/sources/{sid}/runs")
+    batch = src.get("max_merge_items") or 100
+    failed = []
+    for i in range(0, len(items), batch):
+        r = uc.req("POST", f"/knowledge/sources/{sid}/merge", body={"run_id": run["run_id"], "items": items[i:i + batch]})
+        failed += [x for x in r.get("results", []) if x.get("outcome") == "FAILED"]
+    fin = uc.req("POST", f"/knowledge/sources/{sid}/runs/{run['run_id']}/finish", body={"force": force} if force else {})
+    print(f"{src_name}:", {k: fin.get(k) for k in ("state", "created_count", "replaced_count", "unchanged_count", "failed_count", "dropped_count")})
+    if failed:
+        print("merge errors (first 3):", failed[:3])
 
 
 def csv_rows(path):
@@ -137,23 +191,9 @@ def cmd_load(uc, args):
             n_new += 1
     print(f"pages: {n_new} created, {n_upd} updated")
 
-    src_name = "Matter files"
-    src = next((s for s in uc.paged("/knowledge/sources", "sources") if s["display_name"] == src_name), None)
-    if not src:
-        src = uc.req("POST", "/knowledge/sources", query={"request_id": str(uuid.uuid4())},
-                     body={"display_name": src_name, "description": "Documents, emails and chat threads per matter."})
-    sid = src["name"].split("/")[-1]
-    run = uc.req("POST", f"/knowledge/sources/{sid}/runs")
-    items = list(snippet_items())
-    batch = src.get("max_merge_items") or 100
-    failed = []
-    for i in range(0, len(items), batch):
-        r = uc.req("POST", f"/knowledge/sources/{sid}/merge", body={"run_id": run["run_id"], "items": items[i:i + batch]})
-        failed += [x for x in r.get("results", []) if x.get("outcome") == "FAILED"]
-    fin = uc.req("POST", f"/knowledge/sources/{sid}/runs/{run['run_id']}/finish", body={"force": args.force} if args.force else {})
-    print("snippets:", {k: fin.get(k) for k in ("state", "created_count", "replaced_count", "unchanged_count", "failed_count", "dropped_count")})
-    if failed:
-        print("merge errors (first 3):", failed[:3])
+    sync_source(uc, "Matter files", "Documents, emails and chat threads per matter.", list(snippet_items()), args.force)
+    sync_source(uc, "Legal review records", "Client postures and executed precedent clauses (legal_review).",
+                list(review_record_items()), args.force)
 
 
 def cmd_search(uc, args):
