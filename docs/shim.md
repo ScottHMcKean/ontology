@@ -64,3 +64,21 @@ ontology/ (bundle)       50 skills: session steps → pattern → SKILL.md DRAFT
 | `knowledge` view walls | Unity Catalog permissions on domains, pages and source assets |
 | Vector Search + view | OntoRank search behind Ontology MCP |
 | `/mcp` on the app | Ontology MCP on the Genie One MCP server |
+
+## Connect an assistant
+
+Any MCP client that can send a Databricks OAuth token works. The app proxy forwards it, so the tools run as you:
+
+```json
+{"mcpServers": {"legal-ontology": {"type": "http", "url": "https://<app-url>/mcp",
+  "headers": {"Authorization": "Bearer <databricks oauth token>"}}}}
+```
+
+## Results (2026-12-18, shm-shed)
+
+- Retrieval eval (`eval/run_mcp.py`): 8/8. Every expected citation was in the top 10, and each query reported 18–29 candidates withheld by permissions.
+- Walls: the governed view shows 72 of 169 rows to the Kestrel lead. An "Orbis" query returns only Kestrel content; matters 017–019 never surface.
+- Dreaming: one session plus the fetched client email became a cited DRAFT decision ("cap set at 15% of TCV", decided by the client GC).
+- Skill mining: clause review (8 sessions) and precedent research (3 sessions) became SKILL.md drafts with the observed step stats.
+- Deployed app: `ontology_search` and `ontology_create_page` over the app URL with a user OAuth token. Reject removed the draft from the index source, and the audit shows the real user for both steps.
+- Grounding gap: `12(b)(2)` ranks the right concept but also 12(b)(6). The corpus has no litigation documents about personal jurisdiction yet, so grounding has nothing to link to. Add litigation filler next.
