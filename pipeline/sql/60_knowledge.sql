@@ -45,6 +45,22 @@ SELECT concat(lower(kind), '-', replace(lower(id), ' ', '-')), lower(kind), labe
        'firm', NULL, 'PUBLISHED', NULL, NULL, NULL, NULL, 'ontology/legal.ttl', NULL, NULL,
        concat_ws('\n', label, concat_ws(', ', synonyms), definition)
 FROM {{schema}}.model
+-- Contract clauses (stages 51-53): executed and under-review versions, matter-scoped. Under review is state
+-- UNDER_REVIEW, not DRAFT, so the matter team can retrieve it. valid_from/valid_to come from the version chain,
+-- so a clause is retrievable with its valid time. Playbook positions are already pages (page-position-*).
+UNION ALL
+SELECT concat('clause-', c.contract_id, '-', c.version, '-', c.clause_id), 'clause',
+       concat(c.heading, ' (', c.contract_id, ' ', c.version, ', section ', c.clause_id, ')'),
+       concat(coalesce(tx.label, c.clause_type), ' clause, ', c.status, ', ', c.client),
+       c.text, coalesce(dm.domain_id, 'firm'), c.matter_id,
+       CASE WHEN c.status = 'executed' THEN 'PUBLISHED' ELSE 'UNDER_REVIEW' END, NULL,
+       cv.valid_from, cv.valid_to, cv.learned_at, cv.source_path, array(cv.source_path), array(c.clause_type),
+       concat_ws('\n', c.heading, coalesce(tx.label, ''), c.text)
+FROM {{schema}}.clause_extractions c
+JOIN {{schema}}.contract_versions cv ON cv.contract_id = c.contract_id AND cv.version = c.version
+LEFT JOIN {{schema}}.clause_taxonomy tx ON tx.clause_type = c.clause_type
+LEFT JOIN {{schema}}.domains dm ON dm.matter_id = c.matter_id
+WHERE c.status IN ('executed', 'under_review')
 UNION ALL
 SELECT concat('skill-', skill_id, '-v', CAST(version AS STRING)), 'skill', concat(title, ' (v', CAST(version AS STRING), ')'),
        concat('Approved workflow from ', CAST(size(support_sessions) AS STRING), ' sessions'), body,
@@ -85,3 +101,44 @@ WHERE (k.matter_id IS NULL OR k.matter_id IN (SELECT matter_id FROM {{schema}}.m
 CREATE OR REPLACE VIEW {{schema}}.facts_governed
 COMMENT 'Bi-temporal facts, matter-bounded like knowledge.' AS
 SELECT f.* FROM {{schema}}.facts f WHERE f.matter_id IN (SELECT matter_id FROM {{schema}}.my_matters);
+
+-- Contract review findings, matter-bounded like knowledge. The matter comes from the review request.
+-- Columns are exactly the framework.md review schema. Walls and matter teams apply through my_matters.
+CREATE OR REPLACE VIEW {{schema}}.review_findings_governed
+COMMENT 'Contract review findings for the caller matters. Framework review schema. Precedent citations from matters the caller cannot see are withheld. Query as the user.' AS
+WITH vis AS (SELECT collect_list(matter_id) AS m FROM {{schema}}.my_matters),
+cmap AS (SELECT map_from_entries(collect_list(struct(contract_id, matter_id))) AS c
+         FROM (SELECT DISTINCT contract_id, matter_id FROM {{schema}}.contract_versions))
+SELECT f.review_id, f.contract_id, f.version, f.clause_id, f.clause_type, f.extracted, f.position_met, f.verdict,
+       f.severity, f.rationale, f.suggested_redline,
+       filter(f.citations, x -> x.kind <> 'precedent'
+              OR array_contains(vis.m, element_at(cmap.c, split(x.id, '@')[0]))) AS citations,
+       size(f.citations) - size(filter(f.citations, x -> x.kind <> 'precedent'
+              OR array_contains(vis.m, element_at(cmap.c, split(x.id, '@')[0])))) AS precedents_withheld
+FROM {{schema}}.review_findings f
+JOIN {{schema}}.review_requests r ON r.review_id = f.review_id
+CROSS JOIN vis CROSS JOIN cmap
+WHERE r.matter_id IN (SELECT matter_id FROM {{schema}}.my_matters);
+
+-- Tier 1, governed. The caller's own memories and sessions (scope user), plus memories for matters they can see
+-- (scope matter). Walls apply through my_matters. Other lawyers' sessions never appear here.
+CREATE OR REPLACE VIEW {{schema}}.my_memory
+COMMENT 'Tier 1 memory for the caller. scope user: own memories and sessions. scope matter: memories for matters the caller can see. Query as the user.' AS
+SELECT m.memory_id AS id, 'memory' AS kind, 'user' AS scope, m.user AS user, m.assistant AS assistant,
+       m.matter_id AS matter_id, m.d.title AS title, m.d.summary AS summary, m.d.rationale AS detail,
+       m.learned_at AS learned_at, m.session_id AS source
+FROM {{schema}}.memories m
+WHERE lower(m.user) = lower(current_user())
+UNION ALL
+SELECT m.memory_id, 'memory', 'matter', m.user, m.assistant, m.matter_id, m.d.title, m.d.summary, m.d.rationale,
+       m.learned_at, m.session_id
+FROM {{schema}}.memories m
+WHERE m.matter_id IN (SELECT matter_id FROM {{schema}}.my_matters)
+UNION ALL
+SELECT s.session_id, 'session', 'user', s.user, s.assistant, s.matter_id,
+       concat('Session ', s.session_id, ' (', s.assistant, ')'), try_element_at(s.events, 1).text,
+       concat(CAST(size(s.events) AS STRING), ' events'), s.started_at, s.session_id
+FROM (SELECT session_id, user, assistant, matter_id, started_at, events FROM {{schema}}.sessions
+      UNION ALL
+      SELECT session_id, user, assistant, matter_id, started_at, events FROM {{schema}}.sessions_live) s
+WHERE lower(s.user) = lower(current_user());

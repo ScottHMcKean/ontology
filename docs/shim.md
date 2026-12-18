@@ -37,6 +37,10 @@ ontology/ (bundle)       50 skills: session steps → pattern → SKILL.md DRAFT
 | `ontology_create_page` | same, always a DRAFT | `domain` is `domains/{id}`. Linked assets become evidence |
 | `ontology_submit_feedback` | same | stored in `feedback`, audited |
 | `memory_facts` | none (shim extension) | bi-temporal: `valid_on` (true then) and `known_on` (known by then) |
+| `memory_log_session` | Agent Memory sessions (target) | an assistant logs or appends a session; stored as the user (tier 1) |
+| `memory_recall` | Agent Memory memory search (target) | tier 1 recall, scope `user` or `matter`, walls apply |
+| `review_findings` | none (shim extension) | contract review findings from `review_findings_governed` |
+| `review_decide` | none (shim extension) | a lawyer accepts, rejects or edits a finding; audited |
 
 ## Gotchas found while building
 

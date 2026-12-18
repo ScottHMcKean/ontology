@@ -4,6 +4,8 @@ An open build of a governed memory and context layer for legal AI assistants, us
 [Unity Ontology](https://docs.databricks.com/aws/en/unity-ontology) primitives. Everything here is synthetic:
 a fictional firm, **Example Law LLP**, with no real firms, clients or matters.
 
+**Start here: [docs/end-to-end.md](docs/end-to-end.md)**, a contract review run end to end on open source and on Databricks.
+
 It has three parts:
 
 1. **Local Unity Ontology (OSS):** load the firm into the open-source Unity Catalog `ontology` branch to learn the
@@ -38,14 +40,16 @@ There is a superseded 10% draft and a 12% cap on another client as distractors, 
 ## Layout
 
 ```
-src/legal_ontology/   gen.py (firm, documents), gen_memory.py (concepts, facts, sessions), bundle.py,
-                      local.py + probe.py (local OSS server), deploy.py (managed APIs)
-ontology/             legal.ttl, concepts.json, domains.json, pages/*.md   (ontology as code)
+src/legal_ontology/   gen.py (firm, documents), gen_memory.py (concepts, facts, sessions), contracts_gen.py (DOCX/PDF
+                      contracts), bundle.py, local.py + probe.py (local OSS server), deploy.py (managed APIs)
+src/legal_review/     open-source contract review: parse → classify → extract → review → memory (docs/oss-path.md)
+ontology/             legal.ttl, concepts.json, clauses.json, playbook/*.json, domains.json, pages/*.md (ontology as code)
 data/                 generated sources, sessions, facts and the ontology bundle
-pipeline/sql/         00 setup → 10 bronze → 20 snippets → 30 grounding → 40 dreaming → 50 skills → 60 knowledge
+pipeline/sql/         00 setup → 05 memory → 10 bronze → 20 snippets → 30 grounding → 40 dreaming → 50 skills
+                      → 51 parse → 53 classify/extract → 55 review → 60 knowledge + governed views (docs/accelerator.md)
 pipeline/run.py       upload, run the SQL stages, seed access, create or sync the Vector Search index
 app/                  FastAPI Databricks App: MCP endpoint and steward UI
-eval/questions.json   questions with expected answers and citations
+eval/                 questions.json + run_mcp.py (retrieval), review_expected.json + run_review.py / run_review_sql.py
 ```
 
 ## Run
