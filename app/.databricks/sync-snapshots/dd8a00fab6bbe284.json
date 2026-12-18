@@ -1,0 +1,50 @@
+{
+  "version": "v1",
+  "host": "https://adb-7405606509155742.2.azuredatabricks.net",
+  "remote_path": "/Workspace/Users/scott.mckean@databricks.com/apps/legal-ontology-shim",
+  "last_modified_times": {
+    "app.py": "2026-12-18T12:23:19.962547646-06:00",
+    "app.yaml": "2026-12-18T12:24:13.216208367-06:00",
+    "requirements.txt": "2026-12-18T12:24:13.206983988-06:00",
+    "store.py": "2026-12-18T12:22:35.548871657-06:00",
+    "templates/audit.html": "2026-12-18T12:24:13.137095297-06:00",
+    "templates/base.html": "2026-12-18T12:24:12.670129479-06:00",
+    "templates/facts.html": "2026-12-18T12:24:12.917823766-06:00",
+    "templates/facts_table.html": "2026-12-18T12:24:12.903405807-06:00",
+    "templates/home.html": "2026-12-18T12:24:12.737131362-06:00",
+    "templates/item.html": "2026-12-18T12:24:12.811600346-06:00",
+    "templates/missing.html": "2026-12-18T12:24:13.193524854-06:00",
+    "templates/model.html": "2026-12-18T12:24:13.080939447-06:00",
+    "templates/review.html": "2026-12-18T12:24:12.980101481-06:00"
+  },
+  "local_to_remote_names": {
+    "app.py": "app.py",
+    "app.yaml": "app.yaml",
+    "requirements.txt": "requirements.txt",
+    "store.py": "store.py",
+    "templates/audit.html": "templates/audit.html",
+    "templates/base.html": "templates/base.html",
+    "templates/facts.html": "templates/facts.html",
+    "templates/facts_table.html": "templates/facts_table.html",
+    "templates/home.html": "templates/home.html",
+    "templates/item.html": "templates/item.html",
+    "templates/missing.html": "templates/missing.html",
+    "templates/model.html": "templates/model.html",
+    "templates/review.html": "templates/review.html"
+  },
+  "remote_to_local_names": {
+    "app.py": "app.py",
+    "app.yaml": "app.yaml",
+    "requirements.txt": "requirements.txt",
+    "store.py": "store.py",
+    "templates/audit.html": "templates/audit.html",
+    "templates/base.html": "templates/base.html",
+    "templates/facts.html": "templates/facts.html",
+    "templates/facts_table.html": "templates/facts_table.html",
+    "templates/home.html": "templates/home.html",
+    "templates/item.html": "templates/item.html",
+    "templates/missing.html": "templates/missing.html",
+    "templates/model.html": "templates/model.html",
+    "templates/review.html": "templates/review.html"
+  }
+}
