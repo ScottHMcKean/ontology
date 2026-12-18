@@ -50,7 +50,7 @@
           "heading": "Price changes",
           "clause_type": "price_changes",
           "attributes": {
-            "annual_increase_pct_max": null
+            "annual_increase_pct": null
           },
           "text": "Vendor may change the fees on 60 days' written notice to Customer, including by an increase at any time, and there is no cap on the amount of any increase."
         },
@@ -72,7 +72,7 @@
           "attributes": {
             "customer_right": false,
             "notice_days": null,
-            "fee": null
+            "fee_months_fees": null
           },
           "text": "Only Vendor may terminate this Agreement for convenience, on 90 days' written notice. Customer has no right to terminate this Agreement for convenience."
         },
@@ -301,7 +301,7 @@
           "heading": "Price changes",
           "clause_type": "price_changes",
           "attributes": {
-            "annual_increase_pct_max": 3
+            "annual_increase_pct": 3
           },
           "text": "Fees may increase once in each contract year by no more than 3%. Any other change to the fees requires Customer's written consent."
         },
@@ -323,7 +323,7 @@
           "attributes": {
             "customer_right": true,
             "notice_days": 90,
-            "fee": "none"
+            "fee_months_fees": 0
           },
           "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
         },
@@ -692,7 +692,7 @@
           "heading": "Price changes",
           "clause_type": "price_changes",
           "attributes": {
-            "annual_increase_pct_max": 3
+            "annual_increase_pct": 3
           },
           "text": "Fees may increase once in each contract year by no more than 3%. Any other change to the fees requires Customer's written consent."
         },
@@ -714,7 +714,7 @@
           "attributes": {
             "customer_right": true,
             "notice_days": 90,
-            "fee": "none"
+            "fee_months_fees": 0
           },
           "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
         },
@@ -943,7 +943,7 @@
           "heading": "Price changes",
           "clause_type": "price_changes",
           "attributes": {
-            "annual_increase_pct_max": 5
+            "annual_increase_pct": 5
           },
           "text": "Fees may increase once in each contract year by no more than 5%. Any other change to the fees requires Customer's written consent."
         },
@@ -965,7 +965,7 @@
           "attributes": {
             "customer_right": true,
             "notice_days": 90,
-            "fee": "none"
+            "fee_months_fees": 0
           },
           "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
         },
@@ -1194,7 +1194,7 @@
           "heading": "Price changes",
           "clause_type": "price_changes",
           "attributes": {
-            "annual_increase_pct_max": 3
+            "annual_increase_pct": 3
           },
           "text": "Fees may increase once in each contract year by no more than 3%. Any other change to the fees requires Customer's written consent."
         },
@@ -1216,7 +1216,7 @@
           "attributes": {
             "customer_right": true,
             "notice_days": 90,
-            "fee": "none"
+            "fee_months_fees": 0
           },
           "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
         },
@@ -1445,7 +1445,7 @@
           "heading": "Price changes",
           "clause_type": "price_changes",
           "attributes": {
-            "annual_increase_pct_max": 10
+            "annual_increase_pct": 10
           },
           "text": "Fees may increase once in each contract year by no more than 10%. Any other change to the fees requires Customer's written consent."
         },
@@ -1467,7 +1467,7 @@
           "attributes": {
             "customer_right": true,
             "notice_days": 90,
-            "fee": "none"
+            "fee_months_fees": 0
           },
           "text": "Customer may terminate this Agreement for convenience on 90 days' written notice to Vendor. No termination fee is payable."
         },

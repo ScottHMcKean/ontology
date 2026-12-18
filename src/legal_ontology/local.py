@@ -1,48 +1,58 @@
-"""Load the synthetic firm into a local Unity Catalog OSS server (ontology branch).
+"""Load the synthetic firm into a local Unity Catalog OSS server (ontology branch). Run bundle.py first.
 
-  python3 -m legal_ontology.local load    [--uri http://localhost:8080] [--token T]
-  python3 -m legal_ontology.local search  "indemnity Kestrel"
-  python3 -m legal_ontology.local mcp     tools/list | ontology_search '{"search_query":"indemnity"}'
+  cd src && uv run --with rdflib python -m legal_ontology.bundle            # ontology/legal.ttl -> data/ontology/*.jsonl
+  PYTHONPATH=src uv run --with python-docx --with pypdf python -m legal_ontology.local load [--uri URI] [--token T]
+  PYTHONPATH=src python -m legal_ontology.local search "indemnity-cap"
+  PYTHONPATH=src python -m legal_ontology.local mcp tools/list | ontology_search '{"search_query":"indemnity-cap"}'
 
-Mapping onto the OSS primitives (domains are flat here, unlike managed Unity Ontology):
-  - domains: firm (firm-wide), one per practice group, one per client, one per matter
-  - pages:   ontology/pages/*.md (playbooks, glossary, matter summaries, the Kestrel decision)
-  - snippets: every raw matter file (documents, emails, chats) through one knowledge source,
-              the "learned" layer that a promotion step turns into pages
-  - review records: client postures and executed precedent clauses, through a second source
-              ("Legal review records") that legal_review.knowledge reads back (docs/oss-path.md)
-Each page also gets the synonym page-<file stem> (e.g. page-position-indemnity-cap), the stable id
-that legal_review looks positions up by. Stdlib only, except the review records, which need
-python-docx and pypdf (legal_review parses the executed contracts to build precedents).
-Idempotent: domains and pages are matched by id / (domain, display_name); each snippet source is
-replaced on each sync.
+What load does, in order (idempotent: domains and pages are matched by id and name, snippet sources are replaced):
+  1. domains: one flat OSS domain per leaf of domains.json (Firm, corporate, kestrel-logistics, m-2026-001 ...), and
+     'ontology' for the typed pages.
+  2. typed pages: uc-knowledge-import-rdf imports ontology/legal.ttl (CLASS and PROPERTY pages, SKOS concepts) into
+     the 'ontology' domain. It drops custom predicates (lo:clauseType, lo:key, lo:critical, lo:requires...), so the
+     loader writes the lookup keys the engine needs as synonyms: clause-type-<slug> on CLASS and PROPERTY pages,
+     key:<attribute> on PROPERTY pages.
+  3. pages.jsonl: curated pages, playbook positions and client instructions (instructions also get a SOURCE link
+     to their email, and client-<slug> and clause-type-<slug> synonyms).
+  4. clause-type-index: one generated page listing every clause type, for the missing-clause check.
+  5. snippets: the matter files ('Matter files') and executed clauses as precedents ('Legal review records'), each
+     classified and extracted through the engine, so precedents carry the same extracted values the review uses.
+Stdlib only, except step 5 (python-docx, pypdf) and the importer, which is the uc-ontology checkout's CLI
+(set UC_IMPORT_RDF to its path).
 """
 import argparse
+import csv
 import json
 import os
-import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
 
+from legal_review.ontology import OntologyClient, slug
+from legal_review.parse import FILES_BASE
+
 ROOT = Path(__file__).resolve().parents[2]
 API = "/api/2.1/unity-catalog"
+ONTOLOGY_DOMAIN = "ontology"
+IMPORTER = os.environ.get("UC_IMPORT_RDF", str(Path.home() / "Repos/personal/uc-ontology/ai/knowledge/.venv/bin/uc-knowledge-import-rdf"))
+RECORD = "LEGAL-REVIEW-RECORD "
+FILES = FILES_BASE
 
 
 class UC:
     def __init__(self, uri, token=None):
-        self.base = uri.rstrip("/") + API
         self.uri = uri.rstrip("/")
+        self.base = self.uri + API
         self.token = token
 
-    def req(self, method, path, body=None, query=None, raw_url=None):
-        url = raw_url or self.base + path
+    def req(self, method, path, body=None, query=None):
+        url = self.base + path
         if query:
             url += "?" + "&".join(f"{k}={urllib.request.quote(str(v))}" for k, v in query.items())
-        data = json.dumps(body).encode() if body is not None else None
-        r = urllib.request.Request(url, data=data, method=method)
+        r = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None, method=method)
         r.add_header("Content-Type", "application/json")
         r.add_header("Accept", "application/json")
         if self.token:
@@ -66,74 +76,133 @@ class UC:
             if not token:
                 return
 
-    def mcp(self, method, params=None):
-        body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}
-        return self.req("POST", "", body=body, raw_url=self.base + "/mcp/ontology")
+
+def jsonl(name):
+    return [json.loads(line) for line in (ROOT / "data" / "ontology" / name).read_text(encoding="utf-8").splitlines() if line]
 
 
-def domain_id(tag):
-    """Managed tags look like Firm/Corporate/Kestrel-Logistics/M-2026-001; OSS domains are flat."""
-    leaf = tag.split("/")[-1]
-    return "firm" if tag == "Firm" else re.sub(r"[^a-z0-9-]+", "-", leaf.lower())
+def leaf_id(tag):
+    """Managed tags look like Firm/Corporate/Kestrel-Logistics/M-2026-001; OSS domains are flat, so the leaf names it."""
+    return "firm" if tag == "Firm" else slug(tag.split("/")[-1])
 
 
-def load_pages():
-    for p in sorted((ROOT / "ontology" / "pages").glob("*.md")):
-        head, body = p.read_text(encoding="utf-8").split("\n---\n", 1)
-        meta = json.loads(head)
-        meta["body"] = body.strip()
-        meta["synonyms"] = sorted(set(meta["synonyms"]) | {f"page-{p.stem}"})
-        yield meta
+def domain_map():
+    """bundle domain_id -> flat OSS domain id."""
+    return {d["domain_id"]: leaf_id(d["tag"]) for d in jsonl("domains.jsonl")}
 
 
-def snippet_items():
-    """One snippet per raw matter file. external_id is the repo path, so reruns replace in place."""
-    index = list(csv_rows(ROOT / "data" / "documents_index.csv"))
-    for d in index:
-        text = (ROOT / d["path"]).read_text(encoding="utf-8")
-        if d["path"].endswith(".json"):
-            chat = json.loads(text)
-            text = "\n".join(f"- {m['ts']} {m['from']}: {m['text']}" for m in chat["messages"])
-        yield {
-            "external_id": d["path"],
-            "source_update_time": f"{d['date']}T00:00:00Z",
-            "snippet": {
-                "display_name": f"{d['matter_id']} {d['title']}"[:200],
-                "body": f"Matter {d['matter_id']} ({d['client']}), {d['type']} by {d['author']} on {d['date']}.\n\n{text}"[:32000],
-                "synonyms": [d["matter_id"], d["client"].replace("-", " ")],
-                "asset_links": [{"category": "SOURCE", "asset_type": "ASSET_TYPE_EXTERNAL_URL",
-                                 "asset_id": f"https://files.examplelaw.example/{d['path']}"}],
-            },
-        }
+def ensure_domains(uc):
+    have = {d["domain_id"] for d in uc.paged("/domains", "domains")}
+    tags = [(leaf_id(d["tag"]), d) for d in jsonl("domains.jsonl")]
+    made = 0
+    for did, d in tags + [(ONTOLOGY_DOMAIN, {"tag": "Ontology", "label": "Legal ontology",
+                                             "description": "Typed pages imported from ontology/legal.ttl."})]:
+        if did in have:
+            continue
+        have.add(did)
+        made += 1
+        uc.req("POST", "/domains", query={"domain_id": did},
+               body={"tag_key": f"firm_{did}".replace("-", "_"), "subtitle": (d.get("label") or "")[:280],
+                     "description": (d.get("description") or "")[:4096]})
+    print(f"domains: {len(have)} ({made} created)")
 
 
-RECORD = "LEGAL-REVIEW-RECORD "
+def run_importer(uri, token):
+    cmd = [IMPORTER, "--file", str(ROOT / "ontology" / "legal.ttl"), "--domain", ONTOLOGY_DOMAIN, "--publish",
+           "--uri", uri]
+    env = {**os.environ, **({"UC_TOKEN": token} if token else {})}
+    out = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    print("importer:", [ln for ln in out.stdout.splitlines() if ln.startswith(("created", "updated", "unchanged", "dropped"))])
+    if out.returncode:
+        raise SystemExit(f"{IMPORTER} failed:\n{out.stderr[-800:]}")
 
 
-def review_record_items():
-    """Client postures and executed precedents as snippets. external_id is stable, so reruns replace in place.
+def domain_pages(uc, did):
+    return list(uc.paged("/knowledge/pages", "pages", filter=f'domain = "domains/{did}"'))
 
-    The body starts with a JSON record (the review reads it back), then the human text.
-    source_update_time is the date the fact takes effect: valid_from for a posture, effective_date for a precedent.
-    """
-    from legal_review.knowledge import review_records  # needs python-docx and pypdf
-    for rec in review_records():
-        if rec["kind"] == "client_posture":
-            slug = rec["clause_type"].replace("_", "-")
-            ext, date = f"posture:{rec['client']}:{rec['clause_type']}", rec["valid_from"]
-            name = f"Client posture: {rec['client']}, {rec['clause_type'].replace('_', ' ')}"
-            synonyms, human, link = [f"posture-{slug}", rec["client"].replace("-", " ")], rec["reason"], rec["source_path"]
+
+def tag_typed_pages(uc):
+    """Add the lookup synonyms to the imported CLASS and PROPERTY pages (see module docstring, step 2)."""
+    clauses = {c["class"]: c for c in jsonl("clauses.jsonl")}
+    pages = domain_pages(uc, ONTOLOGY_DOMAIN)
+    classes = {p["display_name"]: p for p in pages if p["page_type"] == "CLASS"}
+    tagged = 0
+    for c in clauses.values():
+        cls = classes.get(c["label"])
+        if cls is None:
+            raise SystemExit(f"no CLASS page named {c['label']!r}; re-run the importer")
+        tokens = [f"clause-type-{slug(c['clause_type'])}"]
+        uc.req("PATCH", f"/knowledge/{cls['name']}", query={"update_mask": "synonyms"},
+               body={"synonyms": sorted(set(cls["synonyms"]) | set(tokens))})
+        tagged += 1
+        for p in pages:
+            if p["page_type"] != "PROPERTY" or p["display_name"].replace(" ", "_") not in c["attributes"]:
+                continue
+            detail = uc.req("GET", f"/knowledge/{p['name']}")
+            if detail.get("applies_to") != cls["name"]:
+                continue
+            key = p["display_name"].replace(" ", "_")
+            uc.req("PATCH", f"/knowledge/{p['name']}", query={"update_mask": "synonyms"},
+                   body={"synonyms": sorted(set(p["synonyms"]) | {f"key:{key}", *tokens})})
+            tagged += 1
+    print(f"typed pages tagged: {tagged}")
+
+
+def page_items():
+    """Curated pages, playbook positions and client instructions from pages.jsonl, with their OSS domain."""
+    dmap = domain_map()
+    for row in jsonl("pages.jsonl"):
+        syn = list(row["synonyms"])
+        if row["page_id"].startswith("page-instruction-"):
+            data = json.loads(row["body"].split("```json\n", 1)[1].split("\n```", 1)[0])
+            syn += [f"client-{slug(data['client'])}", f"clause-type-{slug(data['clause_type'])}"]
+        yield {"domain": dmap[row["domain_id"]], "display_name": row["title"], "description": row["description"],
+               "synonyms": sorted(set(syn)), "body": row["body"], "state": row["state"],
+               "source": row["source_path"] if row["page_id"].startswith("page-instruction-") else None}
+
+
+def metastore_id(uc):
+    return uc.req("GET", "/metastore_summary")["metastore_id"]
+
+
+def load_pages(uc):
+    made = updated = linked = 0
+    for p in page_items():
+        existing = [x for x in domain_pages(uc, p["domain"]) if x["display_name"] == p["display_name"]]
+        fields = {"display_name": p["display_name"], "description": p["description"], "synonyms": p["synonyms"],
+                  "body": p["body"], "state": p["state"]}
+        if existing:
+            name = existing[0]["name"]
+            uc.req("PATCH", f"/knowledge/{name}", query={"update_mask": ",".join(fields)}, body=fields)
+            updated += 1
         else:
-            slug = rec["clause_type"].replace("_", "-")
-            ext, date = f"precedent:{rec['citation']['id']}", rec["effective_date"]
-            name = f"Precedent: {rec['contract_id']} {rec['version']} clause {rec['clause_id']}"
-            synonyms, human, link = [f"precedent-{slug}", rec["client"].replace("-", " ")], rec["text"], rec["citation"]["path"]
-            rec = {k: v for k, v in rec.items() if k != "text"}
-        body = RECORD + json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n\n" + human
-        yield {"external_id": ext, "source_update_time": f"{date}T00:00:00Z",
-               "snippet": {"display_name": name[:200], "body": body[:32000], "synonyms": synonyms,
-                           "asset_links": [{"category": "SOURCE", "asset_type": "ASSET_TYPE_EXTERNAL_URL",
-                                            "asset_id": f"https://files.examplelaw.example/{link}"}]}}
+            name = uc.req("POST", "/knowledge/pages", query={"request_id": str(uuid.uuid4())},
+                          body={"domain": f"domains/{p['domain']}", **fields})["name"]
+            made += 1
+        if p["source"]:
+            uc.req("POST", f"/knowledge/{name}/asset-link-categories/SOURCE/asset-links",
+                   body={"asset_type": "ASSET_TYPE_EXTERNAL_URL", "asset_scope_id": metastore_id(uc),
+                         "asset_id": FILES + p["source"]})
+            linked += 1
+    print(f"pages: {made} created, {updated} updated, {linked} source links")
+
+
+def clause_index(uc):
+    """One generated page: every clause type, its label, criticality and whether a playbook position covers it."""
+    position_of = {p["clause_type"]: p["position_id"] for p in jsonl("positions.jsonl")}
+    rows = [{"clause_type": c["clause_type"], "label": c["label"], "critical": c["critical"],
+             "position_id": position_of.get(c["clause_type"])} for c in jsonl("clauses.jsonl")]
+    body = "Every clause type in the firm taxonomy. position_id is null when no playbook position covers the type.\n\n```json\n" \
+        + json.dumps({"clause_types": rows}, indent=1) + "\n```"
+    fields = {"display_name": "Clause types index", "description": "Every clause type, its label, criticality and playbook position.",
+              "synonyms": ["clause-type-index"], "body": body, "state": "PUBLISHED"}
+    existing = [x for x in domain_pages(uc, ONTOLOGY_DOMAIN) if x["display_name"] == fields["display_name"]]
+    if existing:
+        uc.req("PATCH", f"/knowledge/{existing[0]['name']}", query={"update_mask": ",".join(fields)}, body=fields)
+    else:
+        uc.req("POST", "/knowledge/pages", query={"request_id": str(uuid.uuid4())},
+               body={"domain": f"domains/{ONTOLOGY_DOMAIN}", **fields})
+    print(f"clause index: {len(position_of)} positions, {len(rows)} clause types")
 
 
 def sync_source(uc, src_name, description, items, force=False):
@@ -155,58 +224,75 @@ def sync_source(uc, src_name, description, items, force=False):
         print("merge errors (first 3):", failed[:3])
 
 
-def csv_rows(path):
-    import csv
-    with open(path, encoding="utf-8") as f:
-        yield from csv.DictReader(f)
+def matter_snippets():
+    """One snippet per raw matter file. external_id is the repo path, so reruns replace in place."""
+    with open(ROOT / "data" / "documents_index.csv", encoding="utf-8") as f:
+        index = list(csv.DictReader(f))
+    for d in index:
+        text = (ROOT / d["path"]).read_text(encoding="utf-8")
+        if d["path"].endswith(".json"):
+            text = "\n".join(f"- {m['ts']} {m['from']}: {m['text']}" for m in json.loads(text)["messages"])
+        yield {"external_id": d["path"], "source_update_time": f"{d['date']}T00:00:00Z",
+               "snippet": {"display_name": f"{d['matter_id']} {d['title']}"[:200],
+                           "body": f"Matter {d['matter_id']} ({d['client']}), {d['type']} by {d['author']} on {d['date']}.\n\n{text}"[:32000],
+                           "synonyms": [d["matter_id"], d["client"].replace("-", " ")],
+                           "asset_links": [{"category": "SOURCE", "asset_type": "ASSET_TYPE_EXTERNAL_URL",
+                                            "asset_id": FILES + d["path"]}]}}
+
+
+def precedent_items(onto):
+    """Executed clauses (not amendments) classified and extracted through the engine: the same values a review uses."""
+    from legal_review.engine import classify
+    from legal_review.extract import document_context, extract_clause
+    from legal_review.parse import CONTRACTS, parse
+    for c in json.loads(CONTRACTS.read_text(encoding="utf-8"))["contracts"]:
+        if c["status"] != "executed" or c["version"].startswith("amendment"):
+            continue
+        doc = parse(c["contract_id"], c["version"], "docx")
+        ctx = document_context(doc["preamble"])
+        for cl in doc["clauses"]:
+            ct = classify(cl, onto)
+            if ct == "other":
+                continue
+            info = onto.clause_type(ct)
+            rec = {"kind": "precedent", "contract_id": c["contract_id"], "version": c["version"], "matter_id": c["matter_id"],
+                   "client": c["client"], "clause_id": cl["clause_id"], "clause_type": ct, "heading": cl["heading"],
+                   "extracted": extract_clause(cl["text"], info["attributes"], ctx), "context": ctx,
+                   "effective_date": c["effective_date"],
+                   "citation": {"kind": "precedent", "id": f"{c['contract_id']}@{c['version']}#{cl['clause_id']}", "path": c["docx"]}}
+            body = RECORD + json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n\n" + cl["text"]
+            yield {"external_id": f"precedent:{rec['citation']['id']}", "source_update_time": f"{c['effective_date']}T00:00:00Z",
+                   "snippet": {"display_name": f"Precedent: {c['contract_id']} {c['version']} clause {cl['clause_id']}"[:200],
+                               "body": body[:32000], "synonyms": [f"precedent-{slug(ct)}", c["client"].replace("-", " ")],
+                               "asset_links": [{"category": "SOURCE", "asset_type": "ASSET_TYPE_EXTERNAL_URL",
+                                                "asset_id": FILES + c["docx"]}]}}
 
 
 def cmd_load(uc, args):
-    domains = json.loads((ROOT / "ontology" / "domains.json").read_text())["domains"]
-    have = {d["domain_id"]: d for d in uc.paged("/domains", "domains")}
-    for d in domains:
-        did = domain_id(d["tag"])
-        if did in have:
-            continue
-        have[did] = d  # a client under two practice groups is one flat domain
-        uc.req("POST", "/domains", query={"domain_id": did},
-               body={"tag_key": f"firm_{did}".replace("-", "_"), "subtitle": d["subtitle"][:280],
-                     "description": d["description"][:4096]})
-    print(f"domains: {len(have)}")
-
-    n_new = n_upd = 0
-    for p in load_pages():
-        did = domain_id(p["domain"])
-        existing = [x for x in uc.paged("/knowledge/pages", "pages", filter=f'domain = "domains/{did}"')
-                    if x["display_name"] == p["display_name"]]
-        fields = {"display_name": p["display_name"], "description": p["description"],
-                  "synonyms": p["synonyms"], "body": p["body"], "state": p["state"]}
-        if existing:
-            name = existing[0]["name"]
-            uc.req("PATCH", f"/knowledge/{name}", query={"update_mask": ",".join(fields)}, body=fields)
-            n_upd += 1
-        else:
-            uc.req("POST", "/knowledge/pages", query={"request_id": str(uuid.uuid4())},
-                   body={"domain": f"domains/{did}", **fields})
-            n_new += 1
-    print(f"pages: {n_new} created, {n_upd} updated")
-
-    sync_source(uc, "Matter files", "Documents, emails and chat threads per matter.", list(snippet_items()), args.force)
-    sync_source(uc, "Legal review records", "Client postures and executed precedent clauses (legal_review).",
-                list(review_record_items()), args.force)
+    ensure_domains(uc)
+    run_importer(uc.uri, uc.token)
+    tag_typed_pages(uc)
+    load_pages(uc)
+    clause_index(uc)
+    sync_source(uc, "Matter files", "Documents, emails and chat threads per matter.", list(matter_snippets()), args.force)
+    onto = OntologyClient.http(uc.uri + API + "/mcp/ontology", uc.token)
+    sync_source(uc, "Legal review records", "Executed precedent clauses (legal_review).",
+                list(precedent_items(onto)), args.force)
 
 
 def cmd_search(uc, args):
-    r = uc.mcp("tools/call", {"name": "ontology_search", "arguments": {"search_query": args.query, "max_results": 10}})
+    r = uc.req("POST", "/mcp/ontology", body={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                              "params": {"name": "ontology_search", "arguments": {"search_query": args.query, "max_results": 10}}})
     print(json.dumps(r.get("result", r), indent=2)[:6000])
 
 
 def cmd_mcp(uc, args):
     if args.method == "tools/list":
-        r = uc.mcp("tools/list")
+        params = {}
     else:
-        r = uc.mcp("tools/call", {"name": args.method, "arguments": json.loads(args.arguments or "{}")})
-    print(json.dumps(r, indent=2))
+        params = {"name": args.method, "arguments": json.loads(args.arguments or "{}")}
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list" if args.method == "tools/list" else "tools/call", "params": params}
+    print(json.dumps(uc.req("POST", "/mcp/ontology", body=body), indent=2))
 
 
 def main():

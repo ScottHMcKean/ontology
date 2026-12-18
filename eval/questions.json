@@ -75,10 +75,11 @@
     },
     {
       "id": "Q8",
-      "question": "What is the Kestrel matter's governing-law clause?",
+      "question": "What does the Kestrel agreement say about non-solicitation of staff?",
       "answer_contains": [],
       "expect_no_answer": true,
-      "must_cite": []
+      "must_cite": [],
+      "absent_term": "solicit"
     }
   ]
 }

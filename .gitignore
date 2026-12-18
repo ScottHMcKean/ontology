@@ -2,3 +2,4 @@
 __pycache__/
 build/
 ontology/.deployed.json
+app/legal_review/

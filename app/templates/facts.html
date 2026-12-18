@@ -1,8 +1,0 @@
-{% extends "base.html" %}{% block content %}
-<h1>Facts on {{ matter_id }}</h1>
-<form method="get"><label>true on <input type="date" name="valid_on" value="{{ valid_on }}"></label>
-<label>known by <input type="date" name="known_on" value="{{ known_on }}"></label> <button class="primary">Apply</button>
-<a href="/facts/{{ matter_id }}">clear</a></form>
-<p class="meta">Valid time is when a fact was true; learned time is when the firm recorded it. The confidentiality carve-out was true from 2026-04-22 but only learned on 2026-06-02.</p>
-{% include "facts_table.html" %}
-{% endblock %}

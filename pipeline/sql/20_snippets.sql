@@ -1,5 +1,5 @@
--- Stage 2 (silver): parse raw sources into snippets with provenance.
--- A snippet is learned knowledge: never edited, replaced on each run, always traceable to its source.
+-- Stage 20 (silver): parse raw sources into snippets with provenance.
+-- A snippet is learned knowledge: replaced on each run, always traceable to its source path.
 CREATE OR REPLACE TABLE {{schema}}.snippets
 COMMENT 'Learned knowledge with provenance: one snippet per source item.' AS
 WITH parsed AS (
@@ -24,7 +24,7 @@ WITH parsed AS (
 SELECT
   substr(sha2(p.rel_path, 256), 1, 16) AS snippet_id,
   p.matter_id,
-  coalesce(d.client, NULL) AS client,
+  d.client,
   p.source_system,
   p.kind,
   coalesce(nullif(p.title, ''), d.title, p.rel_path) AS title,

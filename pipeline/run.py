@@ -1,13 +1,18 @@
-"""Run the ingestion pipeline on Databricks.
+"""Run the ingestion and acceleration pipeline on Databricks.
 
-  uv run --with databricks-sdk python pipeline/run.py --profile <p> --warehouse <id> [--stages 10,20] [--skip-upload]
+  uv run --with databricks-sdk python pipeline/run.py --profile <p> --warehouse <id> [--stages 51,53] [--skip-upload]
 
-1. Upload data/ to the raw volume (the "sources": SharePoint docs, Outlook mail, Teams chat, sessions).
-2. Run pipeline/sql/*.sql in order on a SQL warehouse (bronze -> snippets -> grounding -> dreaming -> skills -> knowledge).
-3. Seed access_map with the caller (as a persona), so the governed view has someone to filter for.
-4. Create the Vector Search index over knowledge_all, or sync it.
+1. Run pipeline/sql/*.sql in order on a SQL warehouse: 00 setup, 10 bronze, 20 snippets, 30 grounding,
+   40 dreaming, 50 skill mining, 51 parse, 53 classify and extract, 60 knowledge and governed views.
+   The stage 00 upload (data/ to the raw volume) runs right after 00 unless --skip-upload.
+2. Seed access_map with the caller (as a persona), so the governed views have someone to filter for.
+3. Create the Vector Search index over knowledge_all, or sync it.
+
+Stage 53 has a block between "-- @each-class" markers. It runs once per clause class that has attributes, with
+that class's attribute keys as the ai_extract schema (ai_extract needs a literal schema, so one statement per class).
 """
 import argparse
+import json
 import re
 import sys
 import time
@@ -17,6 +22,50 @@ from databricks.sdk import WorkspaceClient
 from databricks.sdk.service.sql import StatementState
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+# Attribute types in clauses.jsonl, as ai_extract types. Units come from the key suffix (pct, usd, days, hours).
+AI_TYPE = {"number": "number", "boolean": "boolean", "string": "string"}
+UNIT = {"pct": "a percentage", "usd": "US dollars", "days": "days", "months": "months", "hours": "hours, convert days to hours (30 days is 720)"}
+# Fallback hints, used only for an attribute whose property in legal.ttl has no skos:definition.
+FORMAT = {"jurisdiction": "bare place name with no State of prefix, for example New York",
+          "forum": "courts of the place, for example courts of New York",
+          "notice_method": "the primary method only, for example email",
+          "certification": "named certifications, for example SOC 2 Type II",
+          "fee": "the fee as stated, for example none"}
+
+
+def field_description(key, typ):
+    """What ai_extract is told about one attribute: its name, its unit or format, and how to answer when silent."""
+    unit = UNIT.get(key.rsplit("_", 1)[-1]) if typ == "number" else None
+    if typ == "boolean":
+        rule = "true or false, false when the clause is silent"
+    elif typ == "number":
+        rule = "null if not stated, never zero"
+    else:
+        rule = "null if not stated"
+    return ". ".join(filter(None, [key.replace("_", " "), unit, FORMAT.get(key), rule]))
+
+
+def clause_classes(root):
+    """Classes with attributes, from the bundle: each becomes one ai_extract statement."""
+    out = []
+    for line in (root / "data" / "ontology" / "clauses.jsonl").read_text().splitlines():
+        c = json.loads(line)
+        if not c["attributes"]:
+            continue
+        notes = c.get("attribute_notes", {})  # skos:definition on each attribute property in legal.ttl
+        schema = {k: {"type": AI_TYPE[t], "description": notes.get(k) or field_description(k, t)}
+                  for k, t in c["attributes"].items()}
+        out.append({"clause_type": c["clause_type"], "schema": json.dumps(schema).replace("'", "''")})
+    return out
+
+
+def expand_classes(sql, classes):
+    def repeat(m):
+        return "".join(m.group(1).replace("{{clause_type}}", c["clause_type"]).replace("{{extract_schema}}", c["schema"])
+                       for c in classes)
+    return re.sub(r"-- @each-class\n(.*?)-- @end-each-class\n", repeat, sql, flags=re.S)
 
 
 def statements(sql):
@@ -84,17 +133,18 @@ def main():
     subs = {"{{schema}}": a.schema, "{{volume}}": volume, "{{llm}}": a.llm}
 
     files = sorted((ROOT / "pipeline" / "sql").glob("*.sql"))
+    classes = clause_classes(ROOT)
     if a.stages:
         keep = a.stages.split(",")
         files = [f for f in files if f.name[:2] in keep or f.name.startswith("00")]
     for f in files:
-        sql = f.read_text()
+        sql = expand_classes(f.read_text(), classes)
         for k, v in subs.items():
             sql = sql.replace(k, v)
         t0 = time.time()
         for i, stmt in enumerate(statements(sql)):
             run_sql(w, a.warehouse, stmt, f"{f.name}#{i}")
-        print(f"{f.name}: ok ({time.time() - t0:.0f}s)")
+        print(f"{f.name}: ok ({time.time() - t0:.0f}s)", flush=True)
         if f.name.startswith("00"):
             me = w.current_user.me().user_name
             run_sql(w, a.warehouse, f"DELETE FROM {a.schema}.access_map WHERE lower(user_email) = lower('{me}')")

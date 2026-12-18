@@ -11,8 +11,7 @@ main{max-width:1100px;margin:0 auto;padding:24px}
 a{color:var(--accent)}h1{font-size:22px;margin:0 0 12px}h2{font-size:17px;margin:24px 0 8px}
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
 .meta{color:var(--muted);font-size:13px}.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);margin-right:4px;background:#fff}
-.k-page{border-color:#a5c8ff}.k-snippet{border-color:#d0d7de}.k-concept{border-color:#b4e5c0}.k-skill{border-color:#e7c9ff}.k-class,.k-relationship,.k-property{border-color:#f5d0a0}
-.DRAFT{color:var(--warn);border-color:var(--warn)}.PUBLISHED{color:var(--ok);border-color:var(--ok)}
+.DRAFT{color:var(--warn);border-color:var(--warn)}.PUBLISHED{color:var(--ok);border-color:var(--ok)}.deviation,.high{color:var(--bad);border-color:var(--bad)}
 table{border-collapse:collapse;width:100%;background:#fff}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{color:var(--muted);font-weight:600}
 input[type=text],input[type=date],select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:15px}
 input[type=text]{width:460px;max-width:100%}button{padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
@@ -21,10 +20,9 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}bu
 .note{background:#fff8e6;border:1px solid #f0d58a;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}
 pre{white-space:pre-wrap;background:#f6f8fa;padding:10px;border-radius:6px;font-size:13px}
 .muted{color:var(--muted)}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}@media(max-width:800px){.cols{grid-template-columns:1fr}}
 </style></head><body>
 <header><b>Legal ontology shim</b>
-<nav><a href="/">Search</a><a href="/memory">Memory</a><a href="/contracts">Contracts</a><a href="/review">Review</a><a href="/model">Model</a><a href="/audit">Audit</a></nav>
+<nav><a href="/">Search</a><a href="/contracts">Contracts</a><a href="/review">Review queue</a><a href="/ontology">Ontology</a></nav>
 <span class="me">{{ me.user }}{% if me.persona %} as {{ me.persona }}{% endif %}{% if me.role %} · {{ me.role }}{% endif %}<br>matters: {{ me.matters or "none" }}</span>
 </header>
 <main>{% block content %}{% endblock %}</main></body></html>

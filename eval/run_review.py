@@ -1,10 +1,13 @@
-"""Score the open-source review pipeline.
+"""Score the review engine against any Ontology MCP endpoint.
 
-  PYTHONPATH=src uv run --with python-docx --with pypdf python eval/run_review.py [--backend uc-oss|file] [--llm none|MODEL]
+  PYTHONPATH=src uv run --with python-docx --with pypdf python eval/run_review.py --mcp <url> [--token T] [--llm MODEL]
 
-Stage scores use eval/contracts_truth.json: parse (clause ids and headings, DOCX and PDF), classify (clause_type),
-extract (each attribute the truth labels). Review scores use eval/review_expected.json: verdict, position_met,
-severity, deviation precision and recall, and must_cite recall (an entry counts when a citation has the same id or path).
+Parse uses eval/contracts_truth.json (DOCX and PDF). Classify and extract use the truth clauses, through the ontology
+(each heading is classified by the ontology's clause classes, and each attribute is extracted with the class's
+attributes). Reviews use eval/review_expected.json: verdict, position_met, severity, deviation precision and recall,
+and must_cite (an entry counts when a citation has the same id or path). Each review gets a fresh OntologyClient, so
+the call count is the cost of one review with a cold cache.
+
 """
 import argparse
 import sys
@@ -13,17 +16,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from legal_review.classify import classify  # noqa: E402
-from legal_review.common import EXPECTED, TRUTH, contract_record, read_json  # noqa: E402
-from legal_review.extract import extract  # noqa: E402
-from legal_review.knowledge import make_backend  # noqa: E402
+from legal_review.engine import classify, review  # noqa: E402
+from legal_review.extract import document_context, extract_clause  # noqa: E402
 from legal_review.llm import from_arg  # noqa: E402
-from legal_review.parse import parse  # noqa: E402
-from legal_review.review import review_document  # noqa: E402
+from legal_review.ontology import OntologyClient  # noqa: E402
+from legal_review.parse import contract_record, parse  # noqa: E402
 
-
+TRUTH, EXPECTED = ROOT / "eval" / "contracts_truth.json", ROOT / "eval" / "review_expected.json"
 def pct(a, b):
     return f"{100.0 * a / b:5.1f}%" if b else "  n/a"
+
+
+def read(path):
+    import json
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def parse_scores(truth):
@@ -40,40 +46,41 @@ def parse_scores(truth):
     return rows
 
 
-def stage_docs(truth, llm):
-    """classify and extract every truth document once. The reviews reuse these results."""
-    return {(d["contract_id"], d["version"]): extract(classify(parse(d["contract_id"], d["version"], "docx"), llm), llm)
-            for d in truth["documents"]}
-
-
-def classify_extract_scores(truth, docs):
+def classify_extract_scores(truth, make_onto, llm):
+    onto = make_onto()
     c_ok = c_total = a_ok = a_total = 0
-    methods = {}
     for d in truth["documents"]:
-        doc = docs[(d["contract_id"], d["version"])]
+        doc = parse(d["contract_id"], d["version"], "docx")
+        ctx = document_context(doc["preamble"])
         by_id = {c["clause_id"]: c for c in d["clauses"]}
-        for c in doc["clauses"]:
-            t = by_id.get(c["clause_id"])
-            if not t:
+        for cl in doc["clauses"]:
+            t = by_id.get(cl["clause_id"])
+            if t is None:
                 continue
+            got = classify(cl, onto, llm)
             c_total += 1
-            c_ok += c["clause_type"] == t["clause_type"]
-            methods[c["classified_by"]] = methods.get(c["classified_by"], 0) + 1
-            for attr, want in t["attributes"].items():
+            c_ok += got == t["clause_type"]
+            if got != t["clause_type"] or got == "other":
+                continue
+            info = onto.clause_type(got)
+            values = extract_clause(cl["text"], info["attributes"], ctx, llm, cl["clause_id"], cl["heading"])
+            for key, want in t["attributes"].items():
                 a_total += 1
-                a_ok += c["extracted"].get(attr) == want if c["clause_type"] == t["clause_type"] else False
-    return (c_ok, c_total), (a_ok, a_total), methods
+                a_ok += values.get(key) == want
+    return (c_ok, c_total), (a_ok, a_total), onto.calls
 
 
-def review_scores(expected, docs, backend, llm):
+def review_scores(expected, make_onto, llm):
     out = []
     for rev in expected["reviews"]:
         cid, ver = rev["contract_id"], rev["version"]
-        contract = contract_record(cid, ver)
-        findings = review_document(docs[(cid, ver)], contract, backend, rev["as_of"], llm)
+        doc = parse(cid, ver, "docx")
+        contract = {**contract_record(cid, ver), "context": document_context(doc["preamble"])}
+        onto = make_onto()
+        findings = review(contract, doc["clauses"], rev["as_of"], onto, llm)
         by_clause = {f["clause_id"]: f for f in findings if f["clause_id"]}
         s = {"name": f"{cid.split('-')[0]} {ver}", "n": 0, "verdict": 0, "position": 0, "severity": 0,
-             "tp": 0, "fp": 0, "fn": 0, "cite": 0, "cite_n": 0, "miss": []}
+             "tp": 0, "fp": 0, "fn": 0, "cite": 0, "cite_n": 0, "miss": [], "calls": onto.calls}
         for e in rev["findings"]:
             f = by_clause.get(e["clause_id"], {})
             s["n"] += 1
@@ -99,39 +106,41 @@ def review_scores(expected, docs, backend, llm):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backend", default="uc-oss", choices=["uc-oss", "file", "mcp"])
-    ap.add_argument("--url")
-    ap.add_argument("--llm", default="none")
+    ap.add_argument("--mcp", required=True, help="Ontology MCP endpoint URL")
+    ap.add_argument("--token", default=None)
+    ap.add_argument("--llm", default="none", help="none, or a model name (OPENAI_BASE_URL) ")
+    ap.add_argument("--llm-profile", default=None, help="Databricks profile for the serving endpoint client")
     a = ap.parse_args()
-    llm = from_arg(a.llm)
-    truth, expected = read_json(TRUTH), read_json(EXPECTED)
-    backend = make_backend(a.backend, a.url)
+    llm = from_arg(a.llm, a.llm_profile)
+    truth, expected = read(TRUTH), read(EXPECTED)
+
+    def make_onto():
+        return OntologyClient.http(a.mcp, a.token)
 
     parsed = parse_scores(truth)
-    docs = stage_docs(truth, llm)
-    (c_ok, c_n), (a_ok, a_n), methods = classify_extract_scores(truth, docs)
-    reviews = review_scores(expected, docs, backend, llm)
+    (c_ok, c_n), (a_ok, a_n), c_calls = classify_extract_scores(truth, make_onto, llm)
+    reviews = review_scores(expected, make_onto, llm)
 
-    print(f"backend {a.backend}   llm {a.llm if llm else 'none (offline)'}")
+    print(f"endpoint {a.mcp}   llm {a.llm if llm else 'none (offline)'}")
     print()
-    print(f"{'stage':10}{'metric':34}{'result':>16}")
+    print(f"{'stage':10}{'metric':34}{'result':>18}")
     for fmt, (exact, ndoc, m, n) in parsed.items():
-        print(f"{'parse':10}{fmt.upper() + ' clause ids + headings':34}{f'{exact}/{ndoc} docs, {m}/{n}':>16}")
-    print(f"{'classify':10}{'clause_type (truth clauses)':34}{f'{c_ok}/{c_n} {pct(c_ok, c_n)}':>16}")
-    print(f"{'extract':10}{'attributes (truth values)':34}{f'{a_ok}/{a_n} {pct(a_ok, a_n)}':>16}")
-    print(f"{'':10}{'classified by ' + ', '.join(f'{k} {v}' for k, v in sorted(methods.items())):34}")
+        print(f"{'parse':10}{fmt.upper() + ' clause ids + headings':34}{f'{exact}/{ndoc} docs, {m}/{n}':>18}")
+    print(f"{'classify':10}{'clause_type via ontology classes':34}{f'{c_ok}/{c_n} {pct(c_ok, c_n)}':>18}")
+    print(f"{'extract':10}{'attributes via ontology PROPERTY':34}{f'{a_ok}/{a_n} {pct(a_ok, a_n)}':>18}")
+    print(f"{'':10}{'ontology tool calls (classify + extract)':34}{c_calls:>18}")
     print()
-    print(f"{'review':22}{'verdict':>10}{'position':>10}{'severity':>10}{'dev P':>8}{'dev R':>8}{'must_cite':>12}")
-    tot = {k: 0 for k in ("n", "verdict", "position", "severity", "tp", "fp", "fn", "cite", "cite_n")}
+    print(f"{'review':22}{'verdict':>10}{'position':>10}{'severity':>10}{'dev P':>8}{'dev R':>8}{'must_cite':>12}{'calls':>8}")
+    tot = {k: 0 for k in ("n", "verdict", "position", "severity", "tp", "fp", "fn", "cite", "cite_n", "calls")}
     for s in reviews:
         for k in tot:
             tot[k] += s[k]
         print(f"{s['name']:22}{s['verdict']}/{s['n']:<7}{s['position']}/{s['n']:<7}{s['severity']}/{s['n']:<7}"
-              f"{s['tp']}/{s['tp'] + s['fp']:<6}{s['tp']}/{s['tp'] + s['fn']:<6}{s['cite']}/{s['cite_n']}")
+              f"{s['tp']}/{s['tp'] + s['fp']:<6}{s['tp']}/{s['tp'] + s['fn']:<6}{s['cite']}/{s['cite_n']:<8}{s['calls']:>8}")
     p_ = tot["tp"] / (tot["tp"] + tot["fp"]) if tot["tp"] + tot["fp"] else 0.0
     r_ = tot["tp"] / (tot["tp"] + tot["fn"]) if tot["tp"] + tot["fn"] else 0.0
     print(f"{'total':22}{tot['verdict']}/{tot['n']:<7}{tot['position']}/{tot['n']:<7}{tot['severity']}/{tot['n']:<7}"
-          f"{p_:>7.1%}{r_:>7.1%}  {tot['cite']}/{tot['cite_n']}")
+          f"{p_:>7.1%}{r_:>7.1%}  {tot['cite']}/{tot['cite_n']:<7}{tot['calls']:>8}")
     for s in reviews:
         if s["miss"]:
             print(f"  {s['name']} mismatches: {', '.join(s['miss'])}")

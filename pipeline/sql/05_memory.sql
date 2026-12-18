@@ -1,6 +1,6 @@
--- Stage 5b: tier 1 memory, what each lawyer and matter has learned. Delta-backed stand-in for Agent Memory
--- sessions and memory pipelines (see docs/agent-memory.md). Writes come from the app, as the user.
--- Depends on my_matters from 60_knowledge. On shm-shed it already exists, so this stage can run on its own.
+-- Stage 05 (tier 1 memory tables). Writes come from the app as the user (memory_log_session, review_decide), so
+-- audit_log records the real actor. The governed views (my_memory, my_matters) are defined in 60_knowledge.sql.
+-- Stage 40 writes memories; this stage only declares the tables so the views bind on a fresh schema.
 
 -- Sessions logged live from any assistant (memory_log_session). Same shape as sessions, plus who logged it.
 CREATE TABLE IF NOT EXISTS {{schema}}.sessions_live (
@@ -33,4 +33,3 @@ CREATE TABLE IF NOT EXISTS {{schema}}.memories (
   raw STRING, learned_at TIMESTAMP, model STRING
 ) COMMENT 'Decisions distilled from sessions (semantic memory). Scope keys: user and matter_id.';
 
--- The tier-1 view my_memory is created in 60_knowledge.sql, after my_matters exists.

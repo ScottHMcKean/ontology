@@ -1,24 +1,16 @@
 """Tier 1 memory: what each lawyer and matter has learned, shared by every assistant that lawyer uses.
 
-Tier 2 (what the firm has approved) stays in store.py: pages and skills, through the knowledge view.
-
-Two backends behind one interface:
-- delta (default, used): sessions_live, memories and my_memory in Delta. Writes run as the user, so audit_log
-  records the real actor. Dreaming (pipeline/sql/40) distills sessions into memories.
-- agent_memory (STUB, not wired): the intended calls to Databricks Agent Memory (Beta). The preview is not
-  enabled on shm-shed (checked read-only 20261218: GET /api/2.0/agents/memory-pipelines answers
-  "The Agent Memory Sessions preview is not enabled for this workspace"). See docs/agent-memory.md.
+Sessions are logged with memory_log_session (sessions_live), and dreaming (pipeline stage 40) distills them into
+memories. Reads go through my_memory, so the walls apply. Writes run as the caller, so audit_log records them.
+Agent Memory (Beta) is the managed target; it is not wired here (preview off on shm-shed, docs/databricks.md).
 """
 import datetime as dt
 import json
-import os
 import re
 import uuid
 
-import store
 from store import SCHEMA, audit, sql
 
-BACKEND = os.environ.get("MEMORY_BACKEND", "delta")
 EVENT_TYPES = ("user", "assistant", "tool_call", "tool_result")
 EVENTS_T = "ARRAY<STRUCT<ts: STRING, type: STRING, text: STRING, tool: STRING, ref: STRING, note: STRING, args: MAP<STRING, STRING>>>"
 MAX_EVENTS = 200
@@ -45,8 +37,6 @@ def _norm_events(events):
 
 def log_session(w, assistant, matter_id, events, session_id=None, started_at=None):
     """Store a session, or append events to one this lawyer already logged. Stored as the caller."""
-    if BACKEND != "delta":
-        return agent_memory_stub("log_session")
     evs = _norm_events(events)
     sid = session_id or f"L-{uuid.uuid4().hex[:10]}"
     c = sql(w, f"""SELECT current_user() AS me,
@@ -79,8 +69,6 @@ def log_session(w, assistant, matter_id, events, session_id=None, started_at=Non
 
 def recall(w, scope="user", query=None, n=10):
     """Tier 1 for the caller. scope user: own memories and sessions. scope matter: visible matters."""
-    if BACKEND != "delta":
-        return agent_memory_stub("recall")
     if scope not in ("user", "matter"):
         raise ValueError("scope must be user or matter")
     n = max(1, min(int(n or 10), 50))
@@ -93,15 +81,3 @@ def recall(w, scope="user", query=None, n=10):
         ORDER BY score DESC, learned_at DESC LIMIT {n}""", s=scope, **params)
     audit(w, "recall", "memory", scope, f"q={query or ''}"[:200] + f" -> {len(rows)} rows")
     return rows
-
-
-def agent_memory_stub(op):
-    """Intended Agent Memory calls (Beta, preview off on shm-shed, not wired):
-    log_session: POST /api/2.0/agents/session-stores?session_store_id=<id>, then
-                 POST /api/2.0/agents/session-stores/<store>/sessions?session_id=<sid> with body {"actor_id": <user>},
-                 then POST .../sessions/<sid>/items:append with body {"items": [{"data": {...}}]}.
-    recall:      POST /api/2.0/agents/memory-stores/<store>/entries:search filtered by actor_id (the user).
-    Dreaming:    POST /api/2.0/agents/memory-pipelines (session store + memory store), then POST .../<id>/run.
-    """
-    raise NotImplementedError(f"agent_memory backend: {op} is a stub. The Agent Memory Sessions preview is not "
-                              "enabled on this workspace. Use MEMORY_BACKEND=delta.")

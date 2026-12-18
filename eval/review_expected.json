@@ -178,7 +178,7 @@
           "clause_type": "liability_carve_outs",
           "verdict": "deviation",
           "severity": "high",
-          "position_met": "missing",
+          "position_met": "below_walk_away",
           "must_cite": [
             "page-position-liability-carve-outs"
           ]
@@ -198,7 +198,7 @@
           "clause_type": "assignment",
           "verdict": "deviation",
           "severity": "medium",
-          "position_met": "missing",
+          "position_met": "below_walk_away",
           "must_cite": [
             "page-position-assignment"
           ]
@@ -450,7 +450,7 @@
           "clause_type": "liability_carve_outs",
           "verdict": "deviation",
           "severity": "high",
-          "position_met": "missing",
+          "position_met": "below_walk_away",
           "must_cite": [
             "page-position-liability-carve-outs",
             "cobalt-data-services-agreement@executed#12.3"

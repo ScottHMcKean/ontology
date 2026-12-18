@@ -1,13 +1,10 @@
 {% extends "base.html" %}{% block content %}
 <p class="meta"><a href="javascript:history.back()">← back</a></p>
 <h1>{{ k.title }}</h1>
-<p><span class="tag">{{ k.kind }}</span><span class="tag {{ k.state }}">{{ k.state }}</span>{% if k.matter_id %}<span class="tag">{{ k.matter_id }}</span>{% endif %}<span class="tag">domain: {{ k.domain_id }}</span></p>
+<p><span class="tag">{{ k.page_type or k.kind }}</span><span class="tag {{ k.state }}">{{ k.state }}</span>{% if k.matter_id %}<span class="tag">{{ k.matter_id }}</span>{% endif %}<span class="tag">domain: {{ k.domain_id }}</span></p>
 <p class="meta">{% if k.valid_from %}Valid from {{ k.valid_from }}{% if k.valid_to %} to {{ k.valid_to }}{% endif %}. {% endif %}{% if k.learned_at %}Learned {{ k.learned_at }}. {% endif %}{% if k.owner %}Owner {{ k.owner }}. {% endif %}{% if k.source_path %}Source <code>{{ k.source_path }}</code>.{% endif %}</p>
 {% if k.state == "DRAFT" %}<div class="note">Draft: visible only to its owner and stewards. <a href="/review">Review it</a>.</div>{% endif %}
 <div class="body">{{ k.body | md | safe }}</div>
 {% if evidence %}<h2>Evidence</h2><ul>{% for e in evidence %}<li>{% if e.id %}<a href="/k/{{ e.id }}">{{ e.path }}</a>{% else %}{{ e.path }} <span class="muted">(not visible to you)</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
 {% if concepts %}<h2>Grounded concepts</h2><p>{% for c in concepts %}<a class="tag" href="/?q={{ c }}&kind=concept">{{ c }}</a>{% endfor %}</p>{% endif %}
-{% if facts %}<h2>Facts on {{ k.matter_id }} (bi-temporal)</h2>
-<p class="meta"><a href="/facts/{{ k.matter_id }}">Query as of a date →</a></p>
-{% include "facts_table.html" %}{% endif %}
 {% endblock %}

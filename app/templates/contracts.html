@@ -1,22 +1,22 @@
 {% extends "base.html" %}{% block content %}
 <h1>Contracts</h1>
 {% if msg %}<div class="note">{{ msg }}</div>{% endif %}
-{% if err %}<div class="note">{{ err }}</div>{% endif %}
-{% if not contract_id %}
-  <h2>Reviews ({{ reviews|length }})</h2>
-  {% for r in reviews %}<div class="card"><b>{{ r.contract_id }}</b> <span class="tag">{{ r.version }}</span> <span class="meta">{{ r.findings|length }} findings</span>
-  <div><a href="/contracts?contract_id={{ r.contract_id }}&version={{ r.version }}">Open findings</a></div></div>
-  {% else %}<p class="meta">No reviews to show. Reviews appear here once review_findings_governed exists.</p>{% endfor %}
-{% else %}
-  <p class="meta"><a href="/contracts">← all reviews</a></p>
-  <h2>{{ contract_id }} {{ version }}</h2>
-  <p class="meta">Accept, reject or edit each finding. Decisions are stored as you and audited.</p>
-  {% for r in reviews %}{% for f in r.findings %}
-  <div class="card"><span class="tag">clause {{ f.clause_id }}</span>{% if f.clause_type %}<span class="tag">{{ f.clause_type }}</span>{% endif %}
-    {% if f.severity %}<span class="tag">{{ f.severity }}</span>{% endif %}{% if f.verdict %}<span class="tag">{{ f.verdict }}</span>{% endif %}
-    {% if f.position_met %}<span class="tag">{{ f.position_met }}</span>{% endif %}{% if f.decision %}<span class="tag">you: {{ f.decision }}</span>{% endif %}
+<div class="card"><b>Run a review</b> <span class="meta">the review engine reads the ontology through this app's tools, as you</span>
+<form method="post" action="/contracts/run" style="margin-top:8px">
+  <select name="contract_id">{% for v in versions %}<option {% if v.contract_id == contract_id %}selected{% endif %}>{{ v.contract_id }}</option>{% endfor %}</select>
+  <select name="version">{% for v in versions %}<option {% if v.version == version %}selected{% endif %}>{{ v.version }}</option>{% endfor %}</select>
+  <label class="meta">as of <input type="date" name="as_of" value="{{ today }}"></label>
+  <button class="primary">Run review</button>
+</form></div>
+{% if not reviews %}<div class="note">No findings yet. Run a review above, or call <code>review_contract</code>.</div>{% endif %}
+{% for r in reviews %}
+<h2>{{ r.contract_id }} <span class="tag">{{ r.version }}</span> <span class="meta">{{ r.findings|length }} findings, {{ r.findings|selectattr("verdict", "equalto", "deviation")|list|length }} deviations</span></h2>
+{% for f in r.findings if f.verdict == "deviation" %}
+  <div class="card"><span class="tag">clause {{ f.clause_id }}</span><span class="tag">{{ f.clause_type }}</span>
+    <span class="tag {{ f.severity }}">{{ f.severity }}</span><span class="tag">{{ f.position_met }}</span>{% if f.decision %}<span class="tag">you: {{ f.decision }}</span>{% endif %}
     <div>{{ f.rationale or "" }}</div>
     {% if f.suggested_redline %}<div class="meta">Suggested redline: {{ f.suggested_redline }}</div>{% endif %}
+    {% if f.citations %}<div class="meta">{% for c in f.citations %}<span class="tag">{{ c.kind }}: {{ c.id }}</span>{% endfor %}</div>{% endif %}
     <form method="post" action="/contracts/decide" style="margin-top:8px">
       <input type="hidden" name="review_id" value="{{ f.review_id }}">
       <input type="hidden" name="contract_id" value="{{ f.contract_id }}">
@@ -28,6 +28,9 @@
       <button class="danger" name="decision" value="reject">Reject</button>
     </form>
   </div>
-  {% else %}<div class="note">No findings for this version.</div>{% endfor %}{% endfor %}
-{% endif %}
+{% endfor %}
+<details><summary class="meta">{{ r.findings|rejectattr("verdict", "equalto", "deviation")|list|length }} compliant or not applicable</summary>
+<table><tr><th>clause</th><th>type</th><th>position</th></tr>
+{% for f in r.findings if f.verdict != "deviation" %}<tr><td>{{ f.clause_id }}</td><td>{{ f.clause_type }}</td><td>{{ f.position_met }}</td></tr>{% endfor %}</table></details>
+{% endfor %}
 {% endblock %}

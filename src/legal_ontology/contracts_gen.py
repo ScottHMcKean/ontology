@@ -4,7 +4,7 @@ Fictional parties only. Run from src/:
   uv run --with python-docx --with reportlab python -m legal_ontology.contracts_gen
 
 Writes:
-  data/contracts/contracts.json                 one row per contract version (docs/framework.md)
+  data/contracts/contracts.json                 one row per contract version (README.md)
   data/contracts/<contract_id>/<version>.docx   python-docx, numbered Heading styles
   data/contracts/<contract_id>/<version>.pdf    reportlab, same text and numbered headings
   eval/contracts_truth.json                     ground-truth clauses (clause_id, heading, type, attributes, text)
@@ -69,7 +69,7 @@ def msa_sections(p):
         leaf("4.1", "Payment terms", "payment_terms", {"payment_days": p["pay_days"]},
              f"Customer will pay each undisputed invoice within {p['pay_days']} days after the invoice date. Customer may withhold "
              "amounts it disputes in good faith and will notify Vendor of the dispute."),
-        leaf("4.2", "Price changes", "price_changes", {"annual_increase_pct_max": p["price_pct"]},
+        leaf("4.2", "Price changes", "price_changes", {"annual_increase_pct": p["price_pct"]},
              ("Vendor may change the fees on 60 days' written notice to Customer, including by an increase at any time, and there is no "
               "cap on the amount of any increase.") if p["price_pct"] is None else
              f"Fees may increase once in each contract year by no more than {p['price_pct']}%. Any other change to the fees requires "
@@ -87,12 +87,12 @@ def msa_sections(p):
     S.append(leaf("5", "Term and renewal", "term_and_renewal", term_attrs, term_text))
     S.append(parent("6", "Termination", [
         (leaf("6.1", "Termination for convenience", "termination_for_convenience",
-              {"customer_right": True, "notice_days": p["t4c_notice"], "fee": p["t4c_fee"]},
+              {"customer_right": True, "notice_days": p["t4c_notice"], "fee_months_fees": 0 if p["t4c_fee"] == "none" else p["t4c_fee"]},
               f"Customer may terminate this Agreement for convenience on {p['t4c_notice']} days' written notice to Vendor. "
               + ("No termination fee is payable." if p["t4c_fee"] == "none" else f"Customer will pay a termination fee of {p['t4c_fee']}."))
          if p["t4c"] else
          leaf("6.1", "Termination for convenience", "termination_for_convenience",
-              {"customer_right": False, "notice_days": None, "fee": None},
+              {"customer_right": False, "notice_days": None, "fee_months_fees": None},
               "Only Vendor may terminate this Agreement for convenience, on 90 days' written notice. Customer has no right to terminate "
               "this Agreement for convenience.")),
         leaf("6.2", "Termination for cause", "termination_for_cause", {"cure_period_days": p["cure"]},

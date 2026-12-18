@@ -1,6 +1,6 @@
--- Stage 3: ground snippets to canonical legal concepts.
+-- Stage 30 (grounding): link snippets to canonical concepts from concepts.jsonl (SKOS in legal.ttl).
 -- "12(b)(2)" and "motion to dismiss for lack of personal jurisdiction" resolve to the same concept.
--- This rule-based matcher is a placeholder for the firm's own grounding model (customer IP).
+-- A rule-based matcher on labels and altLabels: a placeholder for the firm's own grounding model.
 CREATE OR REPLACE TABLE {{schema}}.concept_terms AS
 SELECT concept_id, label, term
 FROM {{schema}}.concepts

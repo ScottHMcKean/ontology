@@ -1,9 +1,0 @@
-{% extends "base.html" %}{% block content %}
-<h1>Ontology</h1>
-<p class="meta">Domains: Firm › Practice group › Client › Matter. Greyed matters are outside your access (matter bounds and ethical walls).</p>
-<div class="card">{% for d in domains %}<div style="padding-left:{{ d.level|int * 22 }}px" class="{% if not d.visible %}muted{% endif %}">
-{% if d.level|int == 3 %}📄{% elif d.level|int == 2 %}🏢{% elif d.level|int == 1 %}📁{% else %}🏛{% endif %} {{ d.label }}{% if d.matter_id %} <span class="meta">{{ d.matter_id }}</span>{% endif %}{% if not d.visible %} <span class="meta">· walled or not on your team</span>{% endif %}</div>{% endfor %}</div>
-<h2>Model (from ontology/legal.ttl)</h2>
-<table><tr><th>kind</th><th>name</th><th>shape</th><th>definition</th></tr>
-{% for m in model %}<tr><td>{{ m.kind }}</td><td><b>{{ m.label }}</b></td><td class="meta">{% if m.kind == "RELATIONSHIP" %}{{ m.origin }} → {{ m.destination }} ({{ m.cardinality }}){% elif m.kind == "PROPERTY" %}{{ m.origin }}.{{ m.label }}: {{ m.destination }}{% elif m.parent %}subclass of {{ m.parent }}{% endif %}</td><td>{{ m.definition }}</td></tr>{% endfor %}</table>
-{% endblock %}

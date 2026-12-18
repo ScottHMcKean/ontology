@@ -386,8 +386,8 @@ def build_eval(people_by_id):
          "answer_contains": ["Priya Raman"], "must_cite": []},
         {"id": "Q7", "question": "Which matters is the Kestrel MSA ethically walled from, and why?",
          "answer_contains": ["Orbis"], "must_cite": [], "persona": "wall-test"},
-        {"id": "Q8", "question": "What is the Kestrel matter's governing-law clause?",
-         "answer_contains": [], "expect_no_answer": True, "must_cite": []},
+        {"id": "Q8", "question": "What does the Kestrel agreement say about non-solicitation of staff?",
+         "answer_contains": [], "expect_no_answer": True, "absent_term": "solicit", "must_cite": []},
     ]
     write(ROOT / "eval" / "questions.json", json.dumps({"questions": q}, indent=2))
 

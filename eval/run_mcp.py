@@ -4,7 +4,7 @@
   python3 eval/run_mcp.py --url https://<app-url>/mcp --token "$(databricks auth token --profile <p> | jq -r .access_token)"
 
 Scores retrieval only (no LLM): a question passes when every must_cite path appears in the top results,
-and expect_no_answer questions pass when no result mentions the asked-for clause.
+and expect_no_answer questions pass when no result title mentions the absent term.
 """
 import argparse
 import json
@@ -41,7 +41,7 @@ def main():
         paths = ["data/" + s["source"]["asset_id"] for s in r["snippets"]]
         titles = [p["display_name"] for p in r["pages"]] + [s["headline"] for s in r["snippets"]]
         if q.get("expect_no_answer"):
-            ok = not any("governing law" in t.lower() and "kestrel" in t.lower() for t in titles)
+            ok = not any(q["absent_term"] in t.lower() for t in titles)  # nothing in the corpus covers it
         else:
             ok = all(c in paths for c in q["must_cite"]) if q["must_cite"] else bool(titles)
         passed += ok

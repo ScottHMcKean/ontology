@@ -1,11 +1,13 @@
-"""Data access for the shim. Two identities, on purpose:
+"""Data access for the app. Two identities, on purpose:
 
-- The user (on-behalf-of token): every read of knowledge goes through the governed views, so matter
-  bounds, ethical walls and draft privacy are enforced by Unity Catalog for the person asking.
-  Every write runs as the user too, so the audit log records the real actor.
-- The app service principal: only queries the Vector Search index (recall) and triggers index syncs.
-  The index holds everything, so it never returns content directly; hits are re-read through the view.
+- The user (on-behalf-of token): every read goes through a governed view (knowledge, facts_governed,
+  clauses_governed, review_findings_governed, my_memory), so matter bounds, ethical walls and draft privacy are
+  enforced by Unity Catalog for the person asking. Every write runs as the user, so audit_log has the real actor.
+- The app service principal: queries the Vector Search index for recall and triggers syncs. Hits are ids only,
+  and each one is re-read through the governed view as the user.
 """
+import io
+import json
 import os
 import time
 import uuid
@@ -63,13 +65,14 @@ def audit(w, action, kind, oid, detail=""):
         a=action, k=kind, o=oid, d=detail[:2000])
 
 
-COLS = "id, kind, title, description, domain_id, matter_id, state, valid_from, valid_to, learned_at, source_path, concepts"
+COLS = ("id, kind, title, description, domain_id, matter_id, state, valid_from, valid_to, learned_at, source_path, "
+        "concepts, page_type, synonyms")
 
 
 def search(w, query, n=10, as_of=None, kinds=None):
     """Vector Search for recall (as the app), then Unity Catalog for authorization (as the user)."""
     vs = sp().vector_search_indexes.query_index(
-        index_name=INDEX, columns=["id"], query_text=query, query_type="HYBRID", num_results=max(50, n * 5))
+        index_name=INDEX, columns=["id"], query_text=query, query_type="HYBRID", num_results=max(100, n * 10))
     ranked = [row[0] for row in (vs.result.data_array or [])]
     if not ranked:
         return [], 0
@@ -81,7 +84,7 @@ def search(w, query, n=10, as_of=None, kinds=None):
     if kinds:
         where += f" AND kind IN ({', '.join(':k' + str(i) for i in range(len(kinds)))})"
         params.update({f"k{i}": k for i, k in enumerate(kinds)})
-    rows = {r["id"]: r for r in sql(w, f"SELECT {COLS} FROM {SCHEMA}.knowledge WHERE {where}", **params)}
+    rows = {r["id"]: r for r in sql(w, f"SELECT {COLS}, substr(body, 1, 4000) AS body FROM {SCHEMA}.knowledge WHERE {where}", **params)}
     hits = [rows[i] for i in ranked if i in rows]
     for rank, h in enumerate(hits, 1):
         h["rank"] = rank
@@ -115,10 +118,9 @@ def create_draft(w, title, content, domain_id, description="", synonyms=None, ev
     m = sql(w, f"SELECT matter_id FROM {SCHEMA}.domains WHERE domain_id = :d", d=domain_id)
     if not m:
         raise ValueError(f"unknown domain {domain_id}")
-    matter = m[0]["matter_id"]
     syn = "array(" + ", ".join(f":s{i}" for i in range(len(synonyms or []))) + ")"
     ev = "array(" + ", ".join(f":e{i}" for i in range(len(evidence or []))) + ")"
-    params = {"id": pid, "d": domain_id, "m": matter, "t": title, "ds": description, "b": content, "o": origin}
+    params = {"id": pid, "d": domain_id, "m": m[0]["matter_id"], "t": title, "ds": description, "b": content, "o": origin}
     params.update({f"s{i}": s for i, s in enumerate(synonyms or [])})
     params.update({f"e{i}": e for i, e in enumerate(evidence or [])})
     sql(w, f"""INSERT INTO {SCHEMA}.pages (page_id, domain_id, matter_id, title, description, synonyms, body, state,
@@ -169,7 +171,7 @@ def review_page(w, pid, approve):
     audit(w, "approve" if approve else "reject", "page", pid)
 
 
-def review_skill(w, skill_id, approve, files_client=None):
+def review_skill(w, skill_id, approve):
     if not is_steward(w):
         raise PermissionError("only stewards can review")
     if not approve:
@@ -181,8 +183,7 @@ def review_skill(w, skill_id, approve, files_client=None):
         reviewed_at = current_timestamp() WHERE skill_id = :id AND state = 'DRAFT'""", v=nxt, id=skill_id)
     body = sql(w, f"SELECT body FROM {SCHEMA}.skills WHERE skill_id = :id AND version = CAST(:v AS INT)", id=skill_id, v=nxt)[0]["body"]
     path = f"{VOLUME}/skills/{skill_id}/v{nxt}/SKILL.md"
-    import io
-    (files_client or w).files.upload(path, io.BytesIO(body.encode()), overwrite=True)
+    w.files.upload(path, io.BytesIO(body.encode()), overwrite=True)
     sql(w, f"""MERGE INTO {SCHEMA}.knowledge_all t USING (
         SELECT concat('skill-', skill_id, '-v', CAST(version AS STRING)) AS id, 'skill' AS kind,
                concat(title, ' (v', CAST(version AS STRING), ')') AS title,
@@ -201,7 +202,6 @@ def review_skill(w, skill_id, approve, files_client=None):
 
 
 def feedback(w, args):
-    import json
     sql(w, f"INSERT INTO {SCHEMA}.feedback VALUES (current_timestamp(), current_user(), :q, :s, :c, :f, :o)",
         q=args.get("user_question", ""), s=args.get("search_query", ""), c=json.dumps(args.get("citations", [])),
         f=json.dumps(args.get("feedback", [])), o=args.get("outcome", ""))
@@ -213,66 +213,72 @@ def domains_tree(w):
         FROM {SCHEMA}.domains d ORDER BY d.tag""")
 
 
-def model(w):
-    return sql(w, f"SELECT kind, id, label, definition, origin, destination, cardinality, parent FROM {SCHEMA}.model ORDER BY kind, id")
+def ontology(w):
+    """Clause classes (with synonyms, critical flag, parent) and playbook positions, for the Ontology page."""
+    classes = sql(w, f"""SELECT m.id, m.label, m.definition, m.parent, m.synonyms, coalesce(t.critical, false) AS critical,
+        t.attributes FROM {SCHEMA}.model m LEFT JOIN {SCHEMA}.clause_ontology t ON t.class = m.id
+        WHERE m.kind = 'CLASS' ORDER BY m.label""")
+    for c in classes:
+        c["synonyms"] = arr(c["synonyms"])
+        c["attributes"] = json.loads(c["attributes"]) if c["attributes"] else {}
+    positions = sql(w, f"SELECT position_id, page_id, label, clause_type, rationale FROM {SCHEMA}.positions ORDER BY clause_type")
+    return classes, positions
 
 
-def audit_rows(w, n=100):
-    return sql(w, f"SELECT * FROM {SCHEMA}.audit_log ORDER BY event_time DESC LIMIT {int(n)}")
+# ---------------------------------------------------------------- contract review
+
+def clauses(w, contract_id, version):
+    """Clauses of one contract version, read as the user through clauses_governed."""
+    return sql(w, f"""SELECT contract_id, version, matter_id, client, clause_id, clause_type, heading, text, page, status,
+        effective_date, valid_from, valid_to, extracted, source_path FROM {SCHEMA}.clauses_governed
+        WHERE contract_id = :c AND version = :v ORDER BY clause_id""", c=contract_id, v=version)
 
 
-# ---------------------------------------------------------------- contract review (another engineer builds the view)
-
-REVIEW_VIEW = f"{SCHEMA}.review_findings_governed"
-MISSING_VIEW_MSG = ("review_findings_governed is not available yet. The contract review pipeline (pipeline/sql/70+) "
-                    "creates it; until then there are no reviews to show.")
-
-
-def _view_missing(e):
-    m = str(e)
-    return "TABLE_OR_VIEW_NOT_FOUND" in m or "cannot be found" in m or "does not exist" in m
+def arr(v):
+    """Arrays come back from the statement API as JSON text."""
+    return json.loads(v) if isinstance(v, str) and v.startswith("[") else (v or [])
 
 
 def review_findings(w, contract_id=None, version=None):
-    """Findings from the governed view, with the caller's latest decision per finding. Returns (rows, error)."""
-    try:
-        rows = sql(w, f"""SELECT f.*, d.decision, d.comment AS decision_comment, d.decided_by, d.decided_at
-            FROM {REVIEW_VIEW} f
-            LEFT JOIN (SELECT review_id, clause_id, max_by(decision, decided_at) AS decision,
-                              max_by(comment, decided_at) AS comment, max_by(decided_by, decided_at) AS decided_by,
-                              max(decided_at) AS decided_at
-                       FROM {SCHEMA}.review_decisions GROUP BY review_id, clause_id) d
-              ON d.review_id = f.review_id AND d.clause_id = f.clause_id
-            WHERE (:c IS NULL OR f.contract_id = :c) AND (:v IS NULL OR f.version = :v)
-            ORDER BY f.contract_id, f.version, f.clause_id""", c=contract_id, v=version)
-        return rows, None
-    except RuntimeError as e:
-        if _view_missing(e):
-            return [], MISSING_VIEW_MSG
-        raise
+    """Findings from review_findings_governed, with the caller's latest decision per finding."""
+    rows = sql(w, f"""SELECT f.*, d.decision, d.comment AS decision_comment, d.decided_by, d.decided_at
+        FROM {SCHEMA}.review_findings_governed f
+        LEFT JOIN (SELECT review_id, clause_id, max_by(decision, decided_at) AS decision,
+                          max_by(comment, decided_at) AS comment, max_by(decided_by, decided_at) AS decided_by,
+                          max(decided_at) AS decided_at
+                   FROM {SCHEMA}.review_decisions GROUP BY review_id, clause_id) d
+          ON d.review_id = f.review_id AND d.clause_id = f.clause_id
+        WHERE (:c IS NULL OR f.contract_id = :c) AND (:v IS NULL OR f.version = :v)
+        ORDER BY f.contract_id, f.version, f.clause_id""", c=contract_id, v=version)
+    for r in rows:
+        r["citations"] = arr(r.get("citations"))
+    return rows
+
+
+def save_findings(w, contract_id, version, rows):
+    """Replace one review's findings. Runs as the user: review_findings is written with their identity."""
+    sql(w, f"DELETE FROM {SCHEMA}.review_findings WHERE contract_id = :c AND version = :v", c=contract_id, v=version)
+    if not rows:
+        return
+    sql(w, f"""INSERT INTO {SCHEMA}.review_findings
+        SELECT r.review_id, r.contract_id, r.version, r.matter_id, r.clause_id, r.clause_type, r.extracted,
+               r.position_met, r.verdict, r.severity, r.rationale, r.suggested_redline, r.citations,
+               current_user(), current_timestamp()
+        FROM (SELECT explode(from_json(:rows, 'ARRAY<STRUCT<review_id: STRING, contract_id: STRING, version: STRING,
+              matter_id: STRING, clause_id: STRING, clause_type: STRING, extracted: STRING, position_met: STRING,
+              verdict: STRING, severity: STRING, rationale: STRING, suggested_redline: STRING,
+              citations: ARRAY<STRUCT<kind: STRING, id: STRING, path: STRING>>>>')) AS r)""", rows=json.dumps(rows))
 
 
 def review_decide(w, review_id, contract_id, version, clause_id, decision, comment=""):
     if decision not in ("accept", "reject", "edit"):
         raise ValueError("decision must be accept, reject or edit")
-    _, err = review_findings(w, contract_id, version)
-    if err:
-        raise RuntimeError(err)  # no finding to decide on yet
-    seen = sql(w, f"SELECT 1 AS ok FROM {REVIEW_VIEW} WHERE review_id = :r AND contract_id = :c AND version = :v AND clause_id = :k",
+    seen = sql(w, f"SELECT 1 AS ok FROM {SCHEMA}.review_findings_governed WHERE review_id = :r AND contract_id = :c AND version = :v AND clause_id = :k",
                r=review_id, c=contract_id, v=version, k=clause_id)
     if not seen:
         raise PermissionError("finding not found or not visible to you")
-    sql(w, f"""INSERT INTO {SCHEMA}.review_decisions VALUES (:r, :c, :v, :k, :d, :cm, current_user(), current_timestamp())""",
+    sql(w, f"INSERT INTO {SCHEMA}.review_decisions VALUES (:r, :c, :v, :k, :d, :cm, current_user(), current_timestamp())",
         r=review_id, c=contract_id, v=version, k=clause_id, d=decision, cm=(comment or "")[:4000])
-    audit(w, "decide", "review", f"{review_id}:{clause_id}", f"{decision} {contract_id}@{version}"[:2000])
+    audit(w, "decide", "review", f"{review_id}:{clause_id}", f"{decision} {contract_id}@{version}")
     return {"review_id": review_id, "contract_id": contract_id, "version": version, "clause_id": clause_id,
             "decision": decision, "recorded": True}
-
-
-def firm_approved(w, q=None, n=20):
-    """Tier 2: what the firm has approved (published pages and approved skills), read through the knowledge view."""
-    if q:
-        hits, _ = search(w, q, n=n, kinds=["page", "skill"])
-        return [h for h in hits if h["state"] == "PUBLISHED"]
-    return sql(w, f"""SELECT id, kind, title, description, matter_id, learned_at FROM {SCHEMA}.knowledge
-        WHERE state = 'PUBLISHED' AND kind IN ('page', 'skill') ORDER BY learned_at DESC LIMIT {int(n)}""")

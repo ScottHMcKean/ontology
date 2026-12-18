@@ -2,15 +2,15 @@
 <h1>Search the firm's memory</h1>
 <form method="get" action="/">
   <input type="text" name="q" value="{{ q }}" placeholder="Why is the indemnity cap 15% for Kestrel?" autofocus>
-  <select name="kind"><option value="">all kinds</option>{% for x in ["page","snippet","concept","skill","class","relationship"] %}<option {% if kind==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+  <select name="kind"><option value="">all kinds</option>{% for x in ["page","clause","snippet","concept","skill","relationship"] %}<option {% if kind==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
   <label class="meta">true on <input type="date" name="as_of" value="{{ as_of }}"></label>
   <button class="primary">Search</button>
 </form>
 {% if q %}
 <p class="meta">{{ hits|length }} results. {% if hidden %}{{ hidden }} candidates were withheld by Unity Catalog permissions (matter bounds, ethical walls or private drafts).{% endif %}</p>
 {% for h in hits %}
-<div class="card k-{{ h.kind }}">
-  <span class="tag">{{ h.kind }}</span>{% if h.state != "LEARNED" %}<span class="tag {{ h.state }}">{{ h.state }}</span>{% endif %}{% if h.matter_id %}<span class="tag">{{ h.matter_id }}</span>{% endif %}
+<div class="card">
+  <span class="tag">{{ h.page_type or h.kind }}</span>{% if h.state != "LEARNED" %}<span class="tag {{ h.state }}">{{ h.state }}</span>{% endif %}{% if h.matter_id %}<span class="tag">{{ h.matter_id }}</span>{% endif %}
   <a href="/k/{{ h.id }}"><b>{{ h.title }}</b></a>
   <div class="meta">{{ h.description or "" }}</div>
   <div class="meta">{% if h.valid_from %}true from {{ h.valid_from }}{% if h.valid_to %} to {{ h.valid_to }}{% endif %} · {% endif %}{% if h.learned_at %}learned {{ h.learned_at[:10] }}{% endif %}{% if h.source_path %} · {{ h.source_path }}{% endif %}</div>

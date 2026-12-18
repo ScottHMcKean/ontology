@@ -1,5 +1,0 @@
-{% extends "base.html" %}{% block content %}
-<h1>Audit</h1><p class="meta">Every ingest, distillation, draft, approval, search and feedback call, with the real actor.</p>
-<table><tr><th>time</th><th>actor</th><th>action</th><th>object</th><th>detail</th></tr>
-{% for r in rows %}<tr><td class="meta">{{ (r.event_time or "")[:19] }}</td><td>{{ r.actor }}</td><td>{{ r.action }}</td><td>{{ r.object_kind }} <code>{{ r.object_id }}</code></td><td class="meta">{{ r.detail }}</td></tr>{% endfor %}</table>
-{% endblock %}

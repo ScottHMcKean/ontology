@@ -1,12 +1,10 @@
-"""Memory inputs for the shim: canonical concepts, bi-temporal facts and agent sessions.
+"""Memory inputs for the shim: canonical concepts and agent sessions.
 
-Called from gen.main(). Everything is synthetic and deterministic.
+Called from gen.main(). Everything is synthetic and deterministic. Bi-temporal facts are not generated here:
+the pipeline derives them from the contract versions (valid time) and their ingestion (learned time).
 
-  ontology/concepts.json   canonical legal concepts with synonyms (the grounding vocabulary)
-  data/facts.csv           bi-temporal facts: valid_from/valid_to (when true) and learned_at (when known)
   data/sessions/*.json     agent session logs: the input for dreaming (semantic) and skill mining (procedural)
 """
-import csv
 import json
 import random
 from datetime import datetime, timedelta
@@ -57,51 +55,8 @@ CLAUSE_REVIEW_STEPS = [
 
 
 def concepts(root):
-    out = [{"concept_id": c, "label": l, "synonyms": s, "definition": d} for c, l, s, d in CONCEPTS]
-    (root / "ontology" / "concepts.json").write_text(json.dumps({"concepts": out}, indent=2) + "\n")
-    return out
-
-
-def facts(root, matters, rng):
-    """Bi-temporal facts. valid_* = when it was true in the world; learned_at = when the firm recorded it."""
-    k = "M-2026-001"
-    base = f"data/documents/{k}"
-    rows = [
-        dict(fact_id="F-001", matter_id=k, subject="Kestrel/Orbis MSA", attribute="indemnity_cap_pct", value="5",
-             status="proposed", valid_from="2026-03-04", valid_to="2026-03-24", learned_at="2026-03-04T17:00:00Z",
-             source_path=f"{base}/02-term-sheet.md", supersedes=""),
-        dict(fact_id="F-002", matter_id=k, subject="Kestrel/Orbis MSA", attribute="indemnity_cap_floor_pct", value="15",
-             status="client_instruction", valid_from="2026-03-24", valid_to="", learned_at="2026-03-24T15:12:00Z",
-             source_path=f"data/email/{k}/2026-03-24-client-cannot-take-risk.eml", supersedes="F-001"),
-        dict(fact_id="F-003", matter_id=k, subject="Kestrel/Orbis MSA", attribute="indemnity_cap_pct", value="10",
-             status="superseded", valid_from="2026-04-10", valid_to="2026-06-02", learned_at="2026-04-10T19:30:00Z",
-             source_path=f"{base}/03-draft-msa-v2.md", supersedes=""),
-        dict(fact_id="F-004", matter_id=k, subject="Kestrel/Orbis MSA", attribute="indemnity_cap_pct", value="15",
-             status="binding", valid_from="2026-06-02", valid_to="", learned_at="2026-06-02T21:05:00Z",
-             source_path=f"{base}/04-amendment-1.md", supersedes="F-003"),
-        # Learned late: the carve-out was agreed on 2026-04-22 but only recorded when the amendment was filed.
-        dict(fact_id="F-005", matter_id=k, subject="Kestrel/Orbis MSA", attribute="confidentiality_carve_out", value="uncapped",
-             status="binding", valid_from="2026-04-22", valid_to="", learned_at="2026-06-02T21:05:00Z",
-             source_path=f"{base}/04-amendment-1.md", supersedes=""),
-        dict(fact_id="F-006", matter_id="M-2026-005", subject="Tidewater vendor contract", attribute="indemnity_cap_pct",
-             value="12", status="binding", valid_from="2026-05-11", valid_to="", learned_at="2026-05-11T16:00:00Z",
-             source_path="data/documents/M-2026-005/09-indemnity-cap-note.md", supersedes=""),
-    ]
-    n = 7
-    for m in matters:
-        if m["matter_id"] in (k, "M-2026-005") or rng.random() < 0.5:
-            continue
-        d = datetime.fromisoformat(m["opened"]) + timedelta(days=rng.randint(10, 60))
-        rows.append(dict(fact_id=f"F-{n:03d}", matter_id=m["matter_id"], subject=m["title"],
-                         attribute="liability_cap_months", value=str(rng.choice([6, 12, 18, 24])), status="binding",
-                         valid_from=d.date().isoformat(), valid_to="", learned_at=d.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                         source_path=f"data/documents/{m['matter_id']}/engagement-letter.md", supersedes=""))
-        n += 1
-    with open(root / "data" / "facts.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader()
-        w.writerows(rows)
-    return rows
+    # Concepts live in ontology/legal.ttl (SKOS). This list seeded them once and is kept for reference only.
+    return [{"concept_id": c, "label": l, "synonyms": s, "definition": d} for c, l, s, d in CONCEPTS]
 
 
 def _session(sid, user, assistant, matter_id, start, events):
@@ -170,8 +125,6 @@ def sessions(root, matters, people, rng):
 
 
 def build(root, matters, people):
-    rng = random.Random(29)
     c = concepts(root)
-    f = facts(root, matters, rng)
-    s = sessions(root, matters, people, rng)
-    return {"concepts": len(c), "facts": len(f), "sessions": len(s)}
+    s = sessions(root, matters, people, random.Random(29))
+    return {"concepts": len(c), "sessions": len(s)}

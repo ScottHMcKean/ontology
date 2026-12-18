@@ -1,7 +1,7 @@
 # Example Law legal ontology: the schema the firm's knowledge hangs off. Synthetic.
 # Import into the local UC OSS server:
-#   uc-knowledge-import-rdf --file ontology/legal.ttl --domain firm --dry-run
-#   uc-knowledge-import-rdf --file ontology/legal.ttl --domain firm --publish
+#   uc-knowledge-import-rdf --file ontology/legal.ttl --domain ontology --dry-run
+#   uc-knowledge-import-rdf --file ontology/legal.ttl --domain ontology --publish
 
 @prefix lo:      <https://ontology.examplelaw.example/> .
 @prefix owl:     <http://www.w3.org/2002/07/owl#> .
@@ -290,3 +290,521 @@ lo:governedBy a owl:ObjectProperty, owl:FunctionalProperty ;
   skos:definition "The playbook position a clause is reviewed against. Client postures override its fallback but never its walk-away." ;
   rdfs:domain lo:Clause ;
   rdfs:range lo:PlaybookPosition .
+
+# ---------------------------------------------------------------- generated from the former JSON files, now the source of truth
+# Clause types: a class per type with its synonyms, concepts, criticality and the attributes extracted from it.
+lo:critical a owl:DatatypeProperty ; rdfs:label "critical" ; skos:definition "Deviations on this clause type drive exposure and are high severity." ; rdfs:domain owl:Class ; rdfs:range xsd:boolean .
+lo:CriticalClause a owl:Class ; rdfs:label "Critical clause" ; skos:definition "A clause type whose deviations drive the customer's exposure. Deviations are high severity." ; rdfs:subClassOf lo:Clause .
+lo:clauseType a owl:DatatypeProperty ; rdfs:label "clause type id" ; rdfs:range xsd:string .
+lo:key a owl:DatatypeProperty ; rdfs:label "attribute key" ; skos:definition "The JSON key an extractor writes for this attribute." ; rdfs:range xsd:string .
+lo:aboutConcept a owl:ObjectProperty ; rdfs:label "about concept" ; rdfs:range skos:Concept .
+lo:governs a owl:ObjectProperty ; rdfs:label "governs" ; owl:inverseOf lo:governedBy ; rdfs:domain lo:PlaybookPosition ; rdfs:range lo:Clause .
+lo:PositionTier a owl:Class ; rdfs:label "Position tier" ; skos:definition "One rung of a playbook position: preferred, fallback or walk-away." .
+lo:Check a owl:Class ; rdfs:label "Check" ; skos:definition "One test on one clause attribute: op is eq, min, max, in, not, all_of or any_of." .
+lo:preferred a owl:ObjectProperty ; rdfs:range lo:PositionTier .
+lo:fallback a owl:ObjectProperty ; rdfs:range lo:PositionTier .
+lo:walkAway a owl:ObjectProperty ; rdfs:range lo:PositionTier .
+lo:requires a owl:ObjectProperty ; rdfs:range lo:Check .
+lo:onProperty a owl:ObjectProperty ; rdfs:range owl:DatatypeProperty .
+lo:op a owl:DatatypeProperty .
+lo:value a owl:DatatypeProperty ; skos:definition "JSON-encoded threshold." .
+lo:text a owl:DatatypeProperty .
+lo:rationale a owl:DatatypeProperty .
+lo:client a owl:DatatypeProperty .
+lo:source a owl:DatatypeProperty .
+lo:validFrom a owl:DatatypeProperty ; rdfs:range xsd:date .
+
+lo:concept-indemnity-cap a skos:Concept ;
+  skos:prefLabel "Indemnity cap" ;
+  skos:altLabel "cap on indemnification", "indemnification limit", "limitation of indemnity", "indemnity ceiling", "vendor indemnity cap" ;
+  skos:definition "The most a party must pay under an indemnity, usually a percentage of total contract value." .
+
+lo:concept-limitation-of-liability a skos:Concept ;
+  skos:prefLabel "Limitation of liability" ;
+  skos:altLabel "LoL", "liability cap", "cap on damages" ;
+  skos:definition "A clause limiting the total damages one party can recover from the other." .
+
+lo:concept-total-contract-value a skos:Concept ;
+  skos:prefLabel "Total contract value" ;
+  skos:altLabel "TCV", "contract value", "aggregate fees" ;
+  skos:definition "All fees payable over the full term of the contract." .
+
+lo:concept-carve-out a skos:Concept ;
+  skos:prefLabel "Carve-out" ;
+  skos:altLabel "exclusion from the cap", "uncapped liability", "super-cap" ;
+  skos:definition "A category of claim excluded from a liability or indemnity cap." .
+
+lo:concept-client-instruction a skos:Concept ;
+  skos:prefLabel "Client instruction" ;
+  skos:altLabel "client direction", "instructions from the client", "client decision" ;
+  skos:definition "A decision communicated by the client that the firm must follow, overriding the playbook." .
+
+lo:concept-cyber-insurance-retention a skos:Concept ;
+  skos:prefLabel "Cyber insurance retention" ;
+  skos:altLabel "self-insured retention", "SIR", "insurance deductible" ;
+  skos:definition "The loss a policyholder bears before cyber insurance pays." .
+
+lo:concept-ethical-wall a skos:Concept ;
+  skos:prefLabel "Ethical wall" ;
+  skos:altLabel "information barrier", "screen", "Chinese wall", "conflict wall" ;
+  skos:definition "A screen that blocks staff on one matter from information about an adverse matter." .
+
+lo:concept-mtd-personal-jurisdiction a skos:Concept ;
+  skos:prefLabel "Motion to dismiss for lack of personal jurisdiction" ;
+  skos:altLabel "12(b)(2)", "Rule 12(b)(2)", "FRCP 12(b)(2)", "lack of personal jurisdiction", "personal jurisdiction motion" ;
+  skos:definition "A motion asking a court to dismiss because it has no power over the defendant." .
+
+lo:concept-mtd-failure-to-state a skos:Concept ;
+  skos:prefLabel "Motion to dismiss for failure to state a claim" ;
+  skos:altLabel "12(b)(6)", "Rule 12(b)(6)", "FRCP 12(b)(6)", "failure to state a claim", "demurrer" ;
+  skos:definition "A motion arguing that the complaint, even if true, does not state a legal claim." .
+
+lo:concept-governing-law a skos:Concept ;
+  skos:prefLabel "Governing law" ;
+  skos:altLabel "choice of law", "applicable law", "law of the contract" ;
+  skos:definition "The jurisdiction whose law governs the contract." .
+
+lo:concept-termination-for-convenience a skos:Concept ;
+  skos:prefLabel "Termination for convenience" ;
+  skos:altLabel "T4C", "termination without cause", "convenience termination" ;
+  skos:definition "A right to end the contract without proving breach." .
+
+lo:concept-service-level-agreement a skos:Concept ;
+  skos:prefLabel "Service level agreement" ;
+  skos:altLabel "SLA", "service levels", "availability commitment" ;
+  skos:definition "The vendor's measurable performance commitments, such as uptime." .
+
+lo:IndemnityCapClause lo:clauseType "indemnity_cap" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause ;
+  lo:aboutConcept lo:concept-indemnity-cap ;
+  lo:aboutConcept lo:concept-total-contract-value .
+
+lo:indemnityCap_capPctTcv a owl:DatatypeProperty ; rdfs:label "cap pct tcv" ; lo:key "cap_pct_tcv" ; skos:definition "vendor data breach or indemnity cap as a percentage of total contract value, for example 15 for 15 percent. Null if not stated, never zero" ;
+  rdfs:domain lo:IndemnityCapClause ; rdfs:range xsd:decimal .
+
+lo:indemnityCap_capAmountUsd a owl:DatatypeProperty ; rdfs:label "cap amount usd" ; lo:key "cap_amount_usd" ; skos:definition "dollar amount of the vendor indemnity cap, for example 1800000. Null if not stated, never zero" ;
+  rdfs:domain lo:IndemnityCapClause ; rdfs:range xsd:decimal .
+
+lo:LimitationOfLiabilityClause lo:clauseType "limitation_of_liability" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause ;
+  lo:aboutConcept lo:concept-limitation-of-liability .
+
+lo:limitationOfLiability_capMonthsFees a owl:DatatypeProperty ; rdfs:label "cap months fees" ; lo:key "cap_months_fees" ; skos:definition "general liability cap in months of fees paid or payable, for example 12. Null if not stated, never zero" ;
+  rdfs:domain lo:LimitationOfLiabilityClause ; rdfs:range xsd:decimal .
+
+lo:LiabilityCarveOutsClause lo:clauseType "liability_carve_outs" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause ;
+  lo:aboutConcept lo:concept-carve-out .
+
+lo:liabilityCarveOuts_confidentialityCarvedOut a owl:DatatypeProperty ; rdfs:label "confidentiality carved out" ; lo:key "confidentiality_carved_out" ; skos:definition "true or false. Answer false when the clause is silent. true only if breaches of confidentiality are excluded from the liability and indemnity caps" ;
+  rdfs:domain lo:LiabilityCarveOutsClause ; rdfs:range xsd:boolean .
+
+lo:liabilityCarveOuts_dataBreachCarvedOut a owl:DatatypeProperty ; rdfs:label "data breach carved out" ; lo:key "data_breach_carved_out" ; skos:definition "true or false. Answer false when the clause is silent. true only if data breach claims are excluded from the liability and indemnity caps" ;
+  rdfs:domain lo:LiabilityCarveOutsClause ; rdfs:range xsd:boolean .
+
+lo:IndemnificationClause lo:clauseType "indemnification" ; lo:critical false .
+
+lo:indemnification_ipIndemnity a owl:DatatypeProperty ; rdfs:label "ip indemnity" ; lo:key "ip_indemnity" ; skos:definition "true or false. Answer false when the clause is silent. true if the clause itself has the vendor indemnify intellectual property infringement claims" ;
+  rdfs:domain lo:IndemnificationClause ; rdfs:range xsd:boolean .
+
+lo:indemnification_dataIndemnity a owl:DatatypeProperty ; rdfs:label "data indemnity" ; lo:key "data_indemnity" ; skos:definition "true or false. Answer false when the clause is silent. true only if the clause itself has the vendor indemnify data breach claims. A cross-reference to another section does not count, so false" ;
+  rdfs:domain lo:IndemnificationClause ; rdfs:range xsd:boolean .
+
+lo:ConfidentialityClause lo:clauseType "confidentiality" ; lo:critical false .
+
+lo:confidentiality_survivalYears a owl:DatatypeProperty ; rdfs:label "survival years" ; lo:key "survival_years" ; skos:definition "years confidentiality obligations survive termination. Null if not stated, never zero" ;
+  rdfs:domain lo:ConfidentialityClause ; rdfs:range xsd:decimal .
+
+lo:DataProtectionClause lo:clauseType "data_protection" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause .
+
+lo:dataProtection_breachNoticeHours a owl:DatatypeProperty ; rdfs:label "breach notice hours" ; lo:key "breach_notice_hours" ; skos:definition "hours from discovery within which the vendor must notify the customer of a security incident. Convert days to hours, 30 days is 720. Null if not stated, never zero" ;
+  rdfs:domain lo:DataProtectionClause ; rdfs:range xsd:decimal .
+
+lo:SecurityClause lo:clauseType "security" ; lo:critical false .
+
+lo:security_certification a owl:DatatypeProperty ; rdfs:label "certification" ; lo:key "certification" ; skos:definition "independent security certifications named, for example SOC 2 Type II and ISO/IEC 27001. Null if none" ;
+  rdfs:domain lo:SecurityClause ; rdfs:range xsd:string .
+
+lo:security_annualIndependentAssessment a owl:DatatypeProperty ; rdfs:label "annual independent assessment" ; lo:key "annual_independent_assessment" ; skos:definition "true only if the vendor commits to an annual independent security assessment or audit, false only if the clause expressly refuses one. Null when the clause is silent" ;
+  rdfs:domain lo:SecurityClause ; rdfs:range xsd:boolean .
+
+lo:ServiceLevelsClause lo:clauseType "service_levels" ; lo:critical false ;
+  lo:aboutConcept lo:concept-service-level-agreement .
+
+lo:serviceLevels_availabilityPct a owl:DatatypeProperty ; rdfs:label "availability pct" ; lo:key "availability_pct" ; skos:definition "monthly availability commitment as a percentage, for example 99.9. Null if not stated, never zero" ;
+  rdfs:domain lo:ServiceLevelsClause ; rdfs:range xsd:decimal .
+
+lo:ServiceCreditsClause lo:clauseType "service_credits" ; lo:critical false ;
+  lo:aboutConcept lo:concept-service-level-agreement .
+
+lo:serviceCredits_maxCreditPctFees a owl:DatatypeProperty ; rdfs:label "max credit pct fees" ; lo:key "max_credit_pct_fees" ; skos:definition "maximum service credit as a percentage of fees, for example 10. Null if not stated, never zero" ;
+  rdfs:domain lo:ServiceCreditsClause ; rdfs:range xsd:decimal .
+
+lo:TermAndRenewalClause lo:clauseType "term_and_renewal" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause .
+
+lo:termAndRenewal_initialTermMonths a owl:DatatypeProperty ; rdfs:label "initial term months" ; lo:key "initial_term_months" ; skos:definition "initial term in months, for example 36. Null if not stated, never zero" ;
+  rdfs:domain lo:TermAndRenewalClause ; rdfs:range xsd:decimal .
+
+lo:termAndRenewal_autoRenew a owl:DatatypeProperty ; rdfs:label "auto renew" ; lo:key "auto_renew" ; skos:definition "true or false. Answer false when the clause is silent. true if the agreement renews automatically" ;
+  rdfs:domain lo:TermAndRenewalClause ; rdfs:range xsd:boolean .
+
+lo:termAndRenewal_nonrenewalNoticeDays a owl:DatatypeProperty ; rdfs:label "nonrenewal notice days" ; lo:key "nonrenewal_notice_days" ; skos:definition "days of notice needed to stop automatic renewal. Null if not stated, never zero" ;
+  rdfs:domain lo:TermAndRenewalClause ; rdfs:range xsd:decimal .
+
+lo:TerminationForConvenienceClause lo:clauseType "termination_for_convenience" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause ;
+  lo:aboutConcept lo:concept-termination-for-convenience .
+
+lo:terminationForConvenience_customerRight a owl:DatatypeProperty ; rdfs:label "customer right" ; lo:key "customer_right" ; skos:definition "true or false. Answer false when the clause is silent. true only if the Customer, not only the Vendor, may terminate for convenience" ;
+  rdfs:domain lo:TerminationForConvenienceClause ; rdfs:range xsd:boolean .
+
+lo:terminationForConvenience_noticeDays a owl:DatatypeProperty ; rdfs:label "notice days" ; lo:key "notice_days" ; skos:definition "days of notice the Customer must give to terminate for convenience. Null if the Customer has no such right" ;
+  rdfs:domain lo:TerminationForConvenienceClause ; rdfs:range xsd:decimal .
+
+lo:terminationForConvenience_feeMonthsFees a owl:DatatypeProperty ; rdfs:label "fee months fees" ; lo:key "fee_months_fees" ; skos:definition "termination for convenience fee in months of fees, for example 3. Use 0 if the clause says no fee applies. Null if termination for convenience is not available" ;
+  rdfs:domain lo:TerminationForConvenienceClause ; rdfs:range xsd:decimal .
+
+lo:TerminationForCauseClause lo:clauseType "termination_for_cause" ; lo:critical false .
+
+lo:terminationForCause_curePeriodDays a owl:DatatypeProperty ; rdfs:label "cure period days" ; lo:key "cure_period_days" ; skos:definition "days to cure a material breach. Null if not stated, never zero" ;
+  rdfs:domain lo:TerminationForCauseClause ; rdfs:range xsd:decimal .
+
+lo:PaymentTermsClause lo:clauseType "payment_terms" ; lo:critical false .
+
+lo:paymentTerms_paymentDays a owl:DatatypeProperty ; rdfs:label "payment days" ; lo:key "payment_days" ; skos:definition "days the customer has to pay an invoice, for example 45. Null if not stated, never zero" ;
+  rdfs:domain lo:PaymentTermsClause ; rdfs:range xsd:decimal .
+
+lo:PriceChangesClause lo:clauseType "price_changes" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause .
+
+lo:priceChanges_annualIncreasePct a owl:DatatypeProperty ; rdfs:label "annual increase pct" ; lo:key "annual_increase_pct" ; skos:definition "maximum annual fee increase as a percentage, for example 3 for 3 percent. Null if not stated or if increases are uncapped, never zero" ;
+  rdfs:domain lo:PriceChangesClause ; rdfs:range xsd:decimal .
+
+lo:IpOwnershipClause lo:clauseType "ip_ownership" ; lo:critical false .
+
+lo:ipOwnership_customerOwnsOutputs a owl:DatatypeProperty ; rdfs:label "customer owns outputs" ; lo:key "customer_owns_outputs" ; skos:definition "true or false. Answer false when the clause is silent. true if the customer owns the outputs and work product" ;
+  rdfs:domain lo:IpOwnershipClause ; rdfs:range xsd:boolean .
+
+lo:ipOwnership_perpetualLicenceToOutputs a owl:DatatypeProperty ; rdfs:label "perpetual licence to outputs" ; lo:key "perpetual_licence_to_outputs" ; skos:definition "true or false. Answer false when the clause is silent. true only if the customer gets a perpetual licence to the outputs or deliverables" ;
+  rdfs:domain lo:IpOwnershipClause ; rdfs:range xsd:boolean .
+
+lo:ipOwnership_customerOwnsCustomerData a owl:DatatypeProperty ; rdfs:label "customer owns customer data" ; lo:key "customer_owns_customer_data" ; skos:definition "true or false. Answer false when the clause is silent. true only if the customer keeps ownership of its own data" ;
+  rdfs:domain lo:IpOwnershipClause ; rdfs:range xsd:boolean .
+
+lo:AuditRightsClause lo:clauseType "audit_rights" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause .
+
+lo:auditRights_auditRight a owl:DatatypeProperty ; rdfs:label "audit right" ; lo:key "audit_right" ; skos:definition "true or false. Answer false when the clause is silent. true only if the Customer may audit the Vendor. False if audits are refused" ;
+  rdfs:domain lo:AuditRightsClause ; rdfs:range xsd:boolean .
+
+lo:auditRights_auditNoticeDays a owl:DatatypeProperty ; rdfs:label "audit notice days" ; lo:key "audit_notice_days" ; skos:definition "days of notice before an audit. Null if there is no audit right" ;
+  rdfs:domain lo:AuditRightsClause ; rdfs:range xsd:decimal .
+
+lo:InsuranceClause lo:clauseType "insurance" ; lo:critical false ;
+  lo:aboutConcept lo:concept-cyber-insurance-retention .
+
+lo:insurance_cyberInsuranceUsd a owl:DatatypeProperty ; rdfs:label "cyber insurance usd" ; lo:key "cyber_insurance_usd" ; skos:definition "cyber liability insurance the vendor must carry, in dollars, for example 2000000. Null if not stated, never zero" ;
+  rdfs:domain lo:InsuranceClause ; rdfs:range xsd:decimal .
+
+lo:AssignmentClause lo:clauseType "assignment" ; lo:critical false .
+
+lo:assignment_vendorAssignmentRequiresConsent a owl:DatatypeProperty ; rdfs:label "vendor assignment requires consent" ; lo:key "vendor_assignment_requires_consent" ; skos:definition "true or false. Answer false when the clause is silent. true if the vendor needs the customer consent to assign" ;
+  rdfs:domain lo:AssignmentClause ; rdfs:range xsd:boolean .
+
+lo:assignment_affiliateExceptionOnNotice a owl:DatatypeProperty ; rdfs:label "affiliate exception on notice" ; lo:key "affiliate_exception_on_notice" ; skos:definition "true or false. Answer false when the clause is silent. true if the vendor may assign to an affiliate on notice without consent" ;
+  rdfs:domain lo:AssignmentClause ; rdfs:range xsd:boolean .
+
+lo:assignment_successorException a owl:DatatypeProperty ; rdfs:label "successor exception" ; lo:key "successor_exception" ; skos:definition "true or false. Answer false when the clause is silent. true if the vendor may assign to a successor by merger or acquisition without consent" ;
+  rdfs:domain lo:AssignmentClause ; rdfs:range xsd:boolean .
+
+lo:SubcontractingClause lo:clauseType "subcontracting" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause .
+
+lo:subcontracting_subcontractingConsentRequired a owl:DatatypeProperty ; rdfs:label "subcontracting consent required" ; lo:key "subcontracting_consent_required" ; skos:definition "true or false. Answer false when the clause is silent. true if the vendor needs the customer consent to subcontract" ;
+  rdfs:domain lo:SubcontractingClause ; rdfs:range xsd:boolean .
+
+lo:subcontracting_subcontractingNoticeDays a owl:DatatypeProperty ; rdfs:label "subcontracting notice days" ; lo:key "subcontracting_notice_days" ; skos:definition "days of notice the vendor must give before subcontracting. Null if not stated, never zero" ;
+  rdfs:domain lo:SubcontractingClause ; rdfs:range xsd:decimal .
+
+lo:subcontracting_vendorRemainsLiable a owl:DatatypeProperty ; rdfs:label "vendor remains liable" ; lo:key "vendor_remains_liable" ; skos:definition "true or false. Answer false when the clause is silent. true if the vendor remains liable for its subcontractors" ;
+  rdfs:domain lo:SubcontractingClause ; rdfs:range xsd:boolean .
+
+lo:GoverningLawClause lo:clauseType "governing_law" ; lo:critical true ;
+  rdfs:subClassOf lo:CriticalClause ;
+  lo:aboutConcept lo:concept-governing-law .
+
+lo:governingLaw_jurisdiction a owl:DatatypeProperty ; rdfs:label "jurisdiction" ; lo:key "jurisdiction" ; skos:definition "governing law place as a bare name, for example California or New York, with no State of prefix. Null if not stated, never zero" ;
+  rdfs:domain lo:GoverningLawClause ; rdfs:range xsd:string .
+
+lo:governingLaw_isVendorHomeState a owl:DatatypeProperty ; rdfs:label "is vendor home state" ; lo:key "is_vendor_home_state" ; skos:definition "true or false. true only if the governing law jurisdiction is the same state the vendor is organised in, as named in the agreement preamble" ;
+  rdfs:domain lo:GoverningLawClause ; rdfs:range xsd:boolean .
+
+lo:DisputeResolutionClause lo:clauseType "dispute_resolution" ; lo:critical false .
+
+lo:disputeResolution_forum a owl:DatatypeProperty ; rdfs:label "forum" ; lo:key "forum" ; skos:definition "forum for disputes written as courts of followed by the place, for example courts of New York. Null if not stated, never zero" ;
+  rdfs:domain lo:DisputeResolutionClause ; rdfs:range xsd:string .
+
+lo:ForceMajeureClause lo:clauseType "force_majeure" ; lo:critical false .
+
+lo:NoticesClause lo:clauseType "notices" ; lo:critical false .
+
+lo:notices_noticeMethod a owl:DatatypeProperty ; rdfs:label "notice method" ; lo:key "notice_method" ; skos:definition "primary method for ordinary notices, for example email. Null if not stated, never zero" ;
+  rdfs:domain lo:NoticesClause ; rdfs:range xsd:string .
+
+lo:OtherClause lo:clauseType "other" ; lo:critical false .
+
+lo:position-indemnity-cap a lo:PlaybookPosition ;
+  rdfs:label "Vendor indemnity cap" ;
+  lo:governs lo:IndemnityCapClause ;
+  lo:rationale "The cap should scale with the contract value and the customer's exposure. A client-documented exposure, such as an insurance retention, can raise the floor (see client posture)." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Data breach cap of at least 20% of total contract value."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:indemnityCap_capPctTcv ; lo:op "min" ; lo:value "20" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Data breach cap of at least 10% of total contract value. Below this needs partner approval."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:indemnityCap_capPctTcv ; lo:op "min" ; lo:value "10" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Data breach cap of at least 5% of total contract value. Do not sign below this."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:indemnityCap_capPctTcv ; lo:op "min" ; lo:value "5" ] ] .
+
+lo:position-limitation-of-liability a lo:PlaybookPosition ;
+  rdfs:label "General liability cap" ;
+  lo:governs lo:LimitationOfLiabilityClause ;
+  lo:rationale "A short general cap leaves the customer carrying losses the vendor caused. The 12-month default is the firm standard for corporate services deals." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "General cap of at least 24 months of fees."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:limitationOfLiability_capMonthsFees ; lo:op "min" ; lo:value "24" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "General cap of at least 12 months of fees."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:limitationOfLiability_capMonthsFees ; lo:op "min" ; lo:value "12" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "General cap of at least 6 months of fees."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:limitationOfLiability_capMonthsFees ; lo:op "min" ; lo:value "6" ] ] .
+
+lo:position-liability-carve-outs a lo:PlaybookPosition ;
+  rdfs:label "Liability carve-outs" ;
+  lo:governs lo:LiabilityCarveOutsClause ;
+  lo:rationale "Confidentiality breaches are the hardest loss to size and the easiest to hide. Fallback and walk-away coincide on confidentiality: it must be carved out." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Confidentiality breaches and data breaches sit outside both the general cap and the indemnity cap."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:liabilityCarveOuts_confidentialityCarvedOut ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:liabilityCarveOuts_dataBreachCarvedOut ; lo:op "eq" ; lo:value "true" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Confidentiality breaches are uncapped. Data breach claims stay under the indemnity cap."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:liabilityCarveOuts_confidentialityCarvedOut ; lo:op "eq" ; lo:value "true" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Confidentiality breaches are uncapped. Nothing less is acceptable."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:liabilityCarveOuts_confidentialityCarvedOut ; lo:op "eq" ; lo:value "true" ] ] .
+
+lo:position-indemnification a lo:PlaybookPosition ;
+  rdfs:label "IP and data indemnity" ;
+  lo:governs lo:IndemnificationClause ;
+  lo:rationale "IP infringement indemnity is market standard and must be present. The data indemnity is the lever that makes the cap position matter." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Vendor indemnifies for IP infringement and for data breaches it causes."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:indemnification_ipIndemnity ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:indemnification_dataIndemnity ; lo:op "eq" ; lo:value "true" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Vendor indemnifies for IP infringement. Data breach claims are handled under the indemnity cap."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:indemnification_ipIndemnity ; lo:op "eq" ; lo:value "true" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Vendor indemnifies for IP infringement. Nothing less is acceptable."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:indemnification_ipIndemnity ; lo:op "eq" ; lo:value "true" ] ] .
+
+lo:position-confidentiality a lo:PlaybookPosition ;
+  rdfs:label "Confidentiality survival" ;
+  lo:governs lo:ConfidentialityClause ;
+  lo:rationale "Customer data and trade secrets stay sensitive for years after the contract ends." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Confidentiality obligations survive at least 5 years after termination."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:confidentiality_survivalYears ; lo:op "min" ; lo:value "5" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Confidentiality obligations survive at least 3 years after termination."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:confidentiality_survivalYears ; lo:op "min" ; lo:value "3" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Confidentiality obligations survive at least 2 years after termination."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:confidentiality_survivalYears ; lo:op "min" ; lo:value "2" ] ] .
+
+lo:position-data-protection a lo:PlaybookPosition ;
+  rdfs:label "Security incident notice" ;
+  lo:governs lo:DataProtectionClause ;
+  lo:rationale "The customer must meet its own reporting duties, which run from its awareness of the incident. A vague notice term delays that clock. A client's regulator can require a shorter window (see client posture)." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Vendor notifies the customer of a security incident within 24 hours of discovery."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:dataProtection_breachNoticeHours ; lo:op "max" ; lo:value "24" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Vendor notifies the customer within 72 hours of discovery and gives the information needed for regulatory reporting."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:dataProtection_breachNoticeHours ; lo:op "max" ; lo:value "72" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Vendor notifies the customer within 120 hours of discovery. Anything longer, or 'without undue delay', is below walk-away."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:dataProtection_breachNoticeHours ; lo:op "max" ; lo:value "120" ] ] .
+
+lo:position-security a lo:PlaybookPosition ;
+  rdfs:label "Security certification" ;
+  lo:governs lo:SecurityClause ;
+  lo:rationale "Independent assurance is the only practical way for a customer to check a vendor's controls. A bare statement of 'industry practice' is not enough." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Vendor holds SOC 2 Type II and ISO/IEC 27001 certifications and provides the reports annually."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:security_certification ; lo:op "all_of" ; lo:value "[\"SOC 2 Type II\", \"ISO/IEC 27001\"]" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Vendor holds a SOC 2 Type II report and provides it on request."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:security_certification ; lo:op "any_of" ; lo:value "[\"SOC 2 Type II\"]" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Vendor commissions an independent security assessment at least annually and shares the summary."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:security_annualIndependentAssessment ; lo:op "eq" ; lo:value "true" ] ] .
+
+lo:position-service-levels a lo:PlaybookPosition ;
+  rdfs:label "Availability commitment" ;
+  lo:governs lo:ServiceLevelsClause ;
+  lo:rationale "Availability should match the operational dependence on the service. The firm default for production cloud services is 99.9%." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Monthly availability of at least 99.95%."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:serviceLevels_availabilityPct ; lo:op "min" ; lo:value "99.95" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Monthly availability of at least 99.9%."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:serviceLevels_availabilityPct ; lo:op "min" ; lo:value "99.9" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Monthly availability of at least 99.5%."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:serviceLevels_availabilityPct ; lo:op "min" ; lo:value "99.5" ] ] .
+
+lo:position-service-credits a lo:PlaybookPosition ;
+  rdfs:label "Service credits" ;
+  lo:governs lo:ServiceCreditsClause ;
+  lo:rationale "Credits should be large enough to change the vendor's behaviour. Credits as the sole remedy limit damages for chronic failure." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Service credits of up to 15% of the monthly fees, not the sole remedy."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:serviceCredits_maxCreditPctFees ; lo:op "min" ; lo:value "15" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Service credits of up to 10% of the monthly fees."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:serviceCredits_maxCreditPctFees ; lo:op "min" ; lo:value "10" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Service credits of up to 5% of the monthly fees."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:serviceCredits_maxCreditPctFees ; lo:op "min" ; lo:value "5" ] ] .
+
+lo:position-term-and-renewal a lo:PlaybookPosition ;
+  rdfs:label "Automatic renewal" ;
+  lo:governs lo:TermAndRenewalClause ;
+  lo:rationale "Long opt-out notice periods lock the customer in. The notice a customer must give should be shorter than its budgeting cycle." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "No automatic renewal. The contract ends at the end of the initial term unless renewed in writing."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:termAndRenewal_autoRenew ; lo:op "eq" ; lo:value "false" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Automatic renewal is acceptable if the customer can opt out on at most 60 days' notice."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:termAndRenewal_nonrenewalNoticeDays ; lo:op "max" ; lo:value "60" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Automatic renewal with at most 90 days' notice to opt out."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:termAndRenewal_nonrenewalNoticeDays ; lo:op "max" ; lo:value "90" ] ] .
+
+lo:position-termination-for-convenience a lo:PlaybookPosition ;
+  rdfs:label "Customer termination for convenience" ;
+  lo:governs lo:TerminationForConvenienceClause ;
+  lo:rationale "Without a convenience right, the customer is locked in through any change in its business. A missing right is below walk-away." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Customer may terminate for convenience on 90 days' notice with no fee."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForConvenience_customerRight ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForConvenience_noticeDays ; lo:op "max" ; lo:value "90" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForConvenience_feeMonthsFees ; lo:op "max" ; lo:value "0" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Customer may terminate for convenience on 180 days' notice with a fee of up to 3 months of fees."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForConvenience_customerRight ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForConvenience_noticeDays ; lo:op "max" ; lo:value "180" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForConvenience_feeMonthsFees ; lo:op "max" ; lo:value "3" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Customer may terminate for convenience on 365 days' notice."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForConvenience_customerRight ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForConvenience_noticeDays ; lo:op "max" ; lo:value "365" ] ] .
+
+lo:position-termination-for-cause a lo:PlaybookPosition ;
+  rdfs:label "Cure period" ;
+  lo:governs lo:TerminationForCauseClause ;
+  lo:rationale "A long cure period keeps the customer paying for a service that is not performing." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Cure period of at most 15 days."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForCause_curePeriodDays ; lo:op "max" ; lo:value "15" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Cure period of at most 30 days."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForCause_curePeriodDays ; lo:op "max" ; lo:value "30" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Cure period of at most 45 days."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:terminationForCause_curePeriodDays ; lo:op "max" ; lo:value "45" ] ] .
+
+lo:position-payment-terms a lo:PlaybookPosition ;
+  rdfs:label "Payment terms" ;
+  lo:governs lo:PaymentTermsClause ;
+  lo:rationale "Longer terms help cash flow. The customer must be able to withhold disputed amounts in good faith." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Payment within 45 days of invoice."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:paymentTerms_paymentDays ; lo:op "min" ; lo:value "45" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Payment within 30 days of invoice."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:paymentTerms_paymentDays ; lo:op "min" ; lo:value "30" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Payment within 15 days of invoice."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:paymentTerms_paymentDays ; lo:op "min" ; lo:value "15" ] ] .
+
+lo:position-price-changes a lo:PlaybookPosition ;
+  rdfs:label "Annual price increase cap" ;
+  lo:governs lo:PriceChangesClause ;
+  lo:rationale "Uncapped increases make the total cost of a multi-year contract unknowable. Any increase needs a cap." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Fees increase by no more than 3% in each contract year."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:priceChanges_annualIncreasePct ; lo:op "max" ; lo:value "3" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Fees increase by no more than 5% in each contract year."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:priceChanges_annualIncreasePct ; lo:op "max" ; lo:value "5" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Fees increase by no more than 7% in each contract year."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:priceChanges_annualIncreasePct ; lo:op "max" ; lo:value "7" ] ] .
+
+lo:position-audit-rights a lo:PlaybookPosition ;
+  rdfs:label "Audit rights" ;
+  lo:governs lo:AuditRightsClause ;
+  lo:rationale "For regulated data, the customer must be able to verify the vendor's controls, not only receive a summary." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Customer may audit once a year on 30 days' notice."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:auditRights_auditRight ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:auditRights_auditNoticeDays ; lo:op "max" ; lo:value "30" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Customer may audit once a year on 60 days' notice."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:auditRights_auditRight ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:auditRights_auditNoticeDays ; lo:op "max" ; lo:value "60" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Customer may audit on 90 days' notice. Receiving only a summary report is below walk-away."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:auditRights_auditRight ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:auditRights_auditNoticeDays ; lo:op "max" ; lo:value "90" ] ] .
+
+lo:position-insurance a lo:PlaybookPosition ;
+  rdfs:label "Cyber insurance" ;
+  lo:governs lo:InsuranceClause ;
+  lo:rationale "Cover should sit above what the vendor's cap would pay out, so the insurer, not the customer, absorbs a large breach." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Vendor carries cyber liability cover of at least $3,000,000 per claim."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:insurance_cyberInsuranceUsd ; lo:op "min" ; lo:value "3000000" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Vendor carries cyber liability cover of at least $2,000,000 per claim."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:insurance_cyberInsuranceUsd ; lo:op "min" ; lo:value "2000000" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Vendor carries cyber liability cover of at least $1,000,000 per claim."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:insurance_cyberInsuranceUsd ; lo:op "min" ; lo:value "1000000" ] ] .
+
+lo:position-assignment a lo:PlaybookPosition ;
+  rdfs:label "Vendor assignment" ;
+  lo:governs lo:AssignmentClause ;
+  lo:rationale "The customer chose this vendor for its controls. Free assignment can move the data to a party the customer never assessed." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Vendor needs consent to assign, with no exceptions."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:assignment_vendorAssignmentRequiresConsent ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:assignment_affiliateExceptionOnNotice ; lo:op "eq" ; lo:value "false" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:assignment_successorException ; lo:op "eq" ; lo:value "false" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Vendor needs consent to assign, except to an affiliate on written notice."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:assignment_vendorAssignmentRequiresConsent ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:assignment_successorException ; lo:op "eq" ; lo:value "false" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Vendor needs consent, except to an affiliate or a successor on written notice."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:assignment_vendorAssignmentRequiresConsent ; lo:op "eq" ; lo:value "true" ] ] .
+
+lo:position-subcontracting a lo:PlaybookPosition ;
+  rdfs:label "Subcontracting" ;
+  lo:governs lo:SubcontractingClause ;
+  lo:rationale "Subcontractors handle customer data. Without notice, the customer cannot assess them." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Vendor needs the customer's consent before subcontracting material services."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:subcontracting_subcontractingConsentRequired ; lo:op "eq" ; lo:value "true" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Vendor may subcontract on 30 days' notice and remains liable for its subcontractors."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:subcontracting_subcontractingNoticeDays ; lo:op "min" ; lo:value "30" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:subcontracting_vendorRemainsLiable ; lo:op "eq" ; lo:value "true" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Vendor may subcontract on 14 days' notice and remains liable for its subcontractors."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:subcontracting_subcontractingNoticeDays ; lo:op "min" ; lo:value "14" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:subcontracting_vendorRemainsLiable ; lo:op "eq" ; lo:value "true" ] ] .
+
+lo:position-governing-law a lo:PlaybookPosition ;
+  rdfs:label "Governing law" ;
+  lo:governs lo:GoverningLawClause ;
+  lo:rationale "The vendor's home-state law favours the vendor's form and courts. Neutral, well-developed commercial law is the firm default." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "New York or Delaware law."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:governingLaw_jurisdiction ; lo:op "in" ; lo:value "[\"New York\", \"Delaware\"]" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "New York, Delaware, Illinois or Massachusetts law."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:governingLaw_jurisdiction ; lo:op "in" ; lo:value "[\"New York\", \"Delaware\", \"Illinois\", \"Massachusetts\"]" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Any US state law other than the vendor's home state."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:governingLaw_isVendorHomeState ; lo:op "eq" ; lo:value "false" ] ] .
+
+lo:position-ip-ownership a lo:PlaybookPosition ;
+  rdfs:label "Ownership of outputs" ;
+  lo:governs lo:IpOwnershipClause ;
+  lo:rationale "Outputs are the work the customer pays for. Customer data must stay the customer's in every case." ;
+  lo:preferred [ a lo:PositionTier ; lo:text "Customer owns customer data and all outputs generated for it."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:ipOwnership_customerOwnsOutputs ; lo:op "eq" ; lo:value "true" ] ] ;
+  lo:fallback [ a lo:PositionTier ; lo:text "Vendor owns outputs but grants the customer a perpetual licence to use them for its internal business."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:ipOwnership_perpetualLicenceToOutputs ; lo:op "eq" ; lo:value "true" ] ] ;
+  lo:walkAway [ a lo:PositionTier ; lo:text "Customer owns customer data at all times. Outputs may be licensed to the customer on a perpetual basis."
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:ipOwnership_customerOwnsCustomerData ; lo:op "eq" ; lo:value "true" ]
+      ; lo:requires [ a lo:Check ; lo:onProperty lo:ipOwnership_perpetualLicenceToOutputs ; lo:op "eq" ; lo:value "true" ] ] .
+
+lo:instruction-kestrel-logistics-indemnity-cap a lo:ClientInstruction ;
+  rdfs:label "Kestrel Logistics: indemnity cap" ;
+  lo:client "Kestrel-Logistics" ;
+  lo:overrides lo:position-indemnity-cap ;
+  skos:definition "Client GC: the vendor data breach cap cannot go below $1.8M, which is 15% of the $12M TCV and equals the client's cyber insurance retention. Not negotiable below 15%. Confirmed in the chat thread on 2026-03-25." ;
+  lo:source "data/email/M-2026-001/2026-03-24-client-cannot-take-risk.eml" ;
+  lo:validFrom "2026-03-24"^^xsd:date ;
+  lo:requires [ a lo:Check ; lo:onProperty lo:indemnityCap_capPctTcv ; lo:op "min" ; lo:value "15" ] .
+
+lo:instruction-alder-health-data-protection a lo:ClientInstruction ;
+  rdfs:label "Alder Health: data protection" ;
+  lo:client "Alder-Health" ;
+  lo:overrides lo:position-data-protection ;
+  skos:definition "Client GC: vendor security incident notice must be 48 hours from discovery because of the client's regulator. The 30-day notice in the vendor draft is not acceptable." ;
+  lo:source "data/email/M-2026-007/2026-12-14-alder-breach-notice-48h.eml" ;
+  lo:validFrom "2026-12-14"^^xsd:date ;
+  lo:requires [ a lo:Check ; lo:onProperty lo:dataProtection_breachNoticeHours ; lo:op "max" ; lo:value "48" ] .

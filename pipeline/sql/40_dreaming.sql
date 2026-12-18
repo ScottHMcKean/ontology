@@ -1,32 +1,29 @@
--- Stage 4 (semantic memory, "dreaming"): distill a session plus the evidence it fetched into a decision.
--- Stand-in for Agent Memory's managed dreaming pipeline. Output is always a DRAFT page for a steward.
--- Dreaming reads the session files and the sessions logged live from any assistant (memory_log_session).
-CREATE OR REPLACE TABLE {{schema}}.session_evidence AS
-WITH all_sessions AS (
-  SELECT session_id, user, assistant, matter_id, started_at, events, 'sessions' AS source_table FROM {{schema}}.sessions
-  UNION ALL
-  SELECT session_id, user, assistant, matter_id, started_at, events, 'sessions_live' AS source_table FROM {{schema}}.sessions_live
-)
-SELECT s.session_id, s.user, s.assistant, s.matter_id, s.started_at, s.source_table,
-       concat_ws('\n', transform(s.events, e -> concat(e.ts, ' [', e.type, coalesce(concat(' ', e.tool), ''), '] ',
-         coalesce(e.text, ''), coalesce(concat(' (source: ', e.ref, ')'), '')))) AS transcript,
-       filter(transform(s.events, e -> e.ref), x -> x IS NOT NULL) AS refs
-FROM all_sessions s
-WHERE exists(s.events, e -> e.type = 'tool_result');
-
+-- Stage 40 (dreaming): distill sessions into decision memories, then propose each as a DRAFT decision page.
+-- Input: session files and sessions logged live (memory_log_session). Only sessions with tool results are
+-- distilled, since those carry the evidence. Output is always DRAFT: a steward publishes it in the app.
 CREATE OR REPLACE TABLE {{schema}}.memories
 COMMENT 'Decisions distilled from sessions (semantic memory). Scope keys: user and matter_id. source_table says which session table it came from.' AS
-WITH ctx AS (
-  SELECT e.*,
-         concat_ws('\n\n---\n\n', collect_list(concat('SOURCE ', n.source_path, ' (', n.source_system, ', ', coalesce(CAST(n.source_date AS STRING), ''), '):\n', substr(n.body, 1, 3000)))) AS sources
-  FROM {{schema}}.session_evidence e
-  LEFT JOIN {{schema}}.snippets n ON array_contains(e.refs, concat('data/', n.source_path)) OR array_contains(e.refs, n.source_path)
+WITH s AS (
+  SELECT session_id, user, assistant, matter_id, events, 'sessions' AS source_table FROM {{schema}}.sessions
+  UNION ALL
+  SELECT session_id, user, assistant, matter_id, events, 'sessions_live' FROM {{schema}}.sessions_live
+),
+ev AS (  -- no events column here: GROUP BY ALL cannot group on maps
+  SELECT session_id, user, assistant, matter_id, source_table,
+         concat_ws('\n', transform(events, e -> concat(e.ts, ' [', e.type, coalesce(concat(' ', e.tool), ''), '] ',
+           coalesce(e.text, ''), coalesce(concat(' (source: ', e.ref, ')'), '')))) AS transcript,
+         filter(transform(events, e -> e.ref), x -> x IS NOT NULL) AS refs
+  FROM s WHERE exists(events, e -> e.type = 'tool_result')
+),
+ctx AS (
+  SELECT ev.*, concat_ws('\n\n---\n\n', collect_list(concat('SOURCE ', n.source_path, ' (', n.source_system, ', ',
+           coalesce(CAST(n.source_date AS STRING), ''), '):\n', substr(n.body, 1, 3000)))) AS sources
+  FROM ev
+  LEFT JOIN {{schema}}.snippets n ON array_contains(ev.refs, concat('data/', n.source_path)) OR array_contains(ev.refs, n.source_path)
   GROUP BY ALL
 ),
 gen AS (
-  SELECT ctx.*, ai_query(
-    '{{llm}}',
-    concat(
+  SELECT ctx.*, ai_query('{{llm}}', concat(
       'You distill legal assistant sessions into decision memories for a law firm. ',
       'Use only the transcript and sources. Return one JSON object with keys: ',
       'title (short, name the client and clause), summary (one sentence: what was decided), ',
@@ -35,18 +32,16 @@ gen AS (
       'rationale (2-3 sentences: why, quoting the source), overrides (what default it departs from, or empty), ',
       'evidence (array of source paths you relied on), concepts (array of legal concept names). No prose outside JSON.',
       '\n\nTRANSCRIPT:\n', transcript, '\n\nSOURCES:\n', coalesce(sources, '')),
-    modelParameters => named_struct('max_tokens', 1200)
-  ) AS raw
+    modelParameters => named_struct('max_tokens', 1200)) AS raw
   FROM ctx
 )
-SELECT
-  concat('mem-', session_id) AS memory_id, session_id, user, assistant, matter_id, source_table,
+SELECT concat('mem-', session_id) AS memory_id, session_id, user, assistant, matter_id, source_table,
   from_json(regexp_extract(raw, '(\\{[\\s\\S]*\\})', 1),
     'title STRING, summary STRING, attribute STRING, value STRING, decided_by STRING, valid_from STRING, rationale STRING, overrides STRING, evidence ARRAY<STRING>, concepts ARRAY<STRING>') AS d,
   raw, current_timestamp() AS learned_at, '{{llm}}' AS model
 FROM gen;
 
--- Propose each memory as a DRAFT decision page in its matter domain. Never published automatically.
+-- Each memory becomes a DRAFT decision page in its matter's domain. Never published automatically.
 MERGE INTO {{schema}}.pages t
 USING (
   SELECT m.memory_id AS page_id, dm.domain_id, m.matter_id, m.d.title AS title, m.d.summary AS description,

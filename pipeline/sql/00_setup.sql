@@ -1,5 +1,5 @@
--- Stage 0: governed home for the firm's memory. One schema per firm in this demo;
--- in production, one Databricks account per firm.
+-- Stage 00 (setup): the governed home. One schema per firm in this demo; in production, one account per firm.
+-- Always runs first. Uploads happen after it (run.py).
 CREATE SCHEMA IF NOT EXISTS {{schema}}
   COMMENT 'Legal ontology shim: a governed memory layer for legal assistants. Synthetic data only.';
 
@@ -40,6 +40,16 @@ CREATE TABLE IF NOT EXISTS {{schema}}.skills (
   title STRING, body STRING COMMENT 'SKILL.md', support_sessions ARRAY<STRING>, stats STRING,
   created_at TIMESTAMP, reviewed_by STRING, reviewed_at TIMESTAMP
 ) COMMENT 'Procedural memory: SKILL.md versions mined from agent sessions.';
+
+-- Contract review findings, written by review_contract as the user (the app runs the engine in-process).
+-- Read through review_findings_governed, never directly. review_id is contract_id@version, so a re-run keeps decisions.
+CREATE TABLE IF NOT EXISTS {{schema}}.review_findings (
+  review_id STRING, contract_id STRING, version STRING, matter_id STRING COMMENT 'the contract''s matter, from contract_versions',
+  clause_id STRING, clause_type STRING, extracted STRING COMMENT 'JSON of typed values',
+  position_met STRING, verdict STRING, severity STRING, rationale STRING, suggested_redline STRING,
+  citations ARRAY<STRUCT<kind: STRING, id: STRING, path: STRING>>,
+  created_by STRING, created_at TIMESTAMP
+) COMMENT 'Contract review findings (README "Review output" shape) plus matter_id and who ran the review.';
 
 CREATE TABLE IF NOT EXISTS {{schema}}.feedback (
   event_time TIMESTAMP, actor STRING, user_question STRING, search_query STRING,

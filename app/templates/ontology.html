@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<h1>Ontology</h1>
+<p class="meta">Domains: Firm › Practice group › Client › Matter. Greyed matters are outside your access (matter bounds and ethical walls).</p>
+<div class="card">{% for d in domains %}<div style="padding-left:{{ d.level|int * 22 }}px" class="{% if not d.visible %}muted{% endif %}">
+{{ d.label }}{% if d.matter_id %} <span class="meta">{{ d.matter_id }}</span>{% endif %}{% if not d.visible %} <span class="meta">· walled or not on your team</span>{% endif %}</div>{% endfor %}</div>
+<h2>Clause classes ({{ classes|length }})</h2>
+<table><tr><th>class</th><th>critical</th><th>synonyms</th><th>attributes</th></tr>
+{% for c in classes %}<tr><td><b>{{ c.label }}</b><div class="meta">{{ c.definition }}</div></td>
+<td>{% if c.critical %}<span class="tag high">critical</span>{% endif %}</td>
+<td class="meta">{{ c.synonyms|join(", ") }}</td>
+<td class="meta">{% for k, v in c.attributes.items() %}{{ k }}: {{ v }}<br>{% endfor %}</td></tr>{% endfor %}</table>
+<h2>Playbook positions ({{ positions|length }})</h2>
+<table><tr><th>position</th><th>clause type</th><th>rationale</th></tr>
+{% for p in positions %}<tr><td><a href="/k/{{ p.page_id }}">{{ p.label }}</a></td><td class="meta">{{ p.clause_type }}</td><td>{{ p.rationale }}</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,4 +1,5 @@
-"""Open-source contract review path: parse, classify, extract, review, memory.
+"""Contract review on the ontology: parse, classify, extract and review, with every ontology read through MCP.
 
-Each stage is file-based (JSON in, JSON out) and follows docs/framework.md. See docs/oss-path.md.
+engine.review(contract, clauses, as_of, onto, llm=None) is the decision. OntologyClient(call) is the only way the
+engine reads the ontology. See docs/oss-path.md.
 """

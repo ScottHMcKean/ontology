@@ -2,16 +2,27 @@
 
 Output: {"contract_id", "version", "format", "preamble", "clauses": [{"clause_id", "heading", "text", "page"?}]}.
 
-A clause is a numbered heading ("12.2 Vendor indemnity cap") followed by its body. A numbered heading with no
-body of its own ("3. Service levels", which only groups 3.1 and 3.2) is a container and is dropped.
-Headings must start with a number and a capital letter and must not end with a full stop, so that wrapped body
-lines in PDFs ("12 months before the event ...") are not mistaken for headings.
+A clause is a numbered heading ("12.2 Vendor indemnity cap") and its body. A numbered heading with no body of its
+own ("3. Service levels", which only groups 3.1 and 3.2) is a container and is dropped. Headings start with a number
+and a capital and do not end with a full stop, so wrapped PDF lines are not mistaken for headings.
+
+The only module that needs python-docx and pypdf (imported inside the readers).
 """
+import json
 import re
+from pathlib import Path
 
-from .common import contract_record, ROOT
-
+ROOT = Path(__file__).resolve().parents[2]
+CONTRACTS = ROOT / "data" / "contracts" / "contracts.json"
+FILES_BASE = "https://files.examplelaw.example/"  # where the source files are published (SOURCE links)
 HEADING = re.compile(r"^(\d+(?:\.\d+)?)\.?\s+([A-Z][^\n]{0,99})$")
+
+
+def contract_record(contract_id, version):
+    for c in json.loads(CONTRACTS.read_text(encoding="utf-8"))["contracts"]:
+        if c["contract_id"] == contract_id and c["version"] == version:
+            return c
+    raise SystemExit(f"unknown contract {contract_id} {version} (see data/contracts/contracts.json)")
 
 
 def _docx_lines(path):
@@ -54,5 +65,4 @@ def parse(contract_id, version, fmt="docx"):
     path = ROOT / c[fmt]
     lines = _docx_lines(path) if fmt == "docx" else _pdf_lines(path)
     preamble, clauses = split_clauses(lines)
-    return {"contract_id": contract_id, "version": version, "format": fmt,
-            "preamble": preamble, "clauses": clauses}
+    return {"contract_id": contract_id, "version": version, "format": fmt, "preamble": preamble, "clauses": clauses}
